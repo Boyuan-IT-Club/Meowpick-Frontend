@@ -18,9 +18,6 @@
       </view>
       <view class="bottom">--- 到底了哟 ---</view>
 
-      <view class="propose-entry" @click="goToPropose">
-        <text class="propose-entry-text">没有想搜的课程？点击这里新增课程</text>
-      </view>
       <view class="scroll-bottom-spacer" />
     </scroll>
     <top-bar class="top-bar" :selected="0" />
@@ -49,11 +46,6 @@ function handleScroll(e: any) {
   uni.$emit('pageScroll', { scrollTop });
 }
 
-function goToPropose() {
-  uni.navigateTo({
-    url: "/pages/proposal/propose"
-  });
-}
 </script>
 <style scoped lang="scss">
 .page-container {
@@ -90,20 +82,6 @@ function goToPropose() {
   margin-top: 2.5vw;
   font-size: 3.3vw;
   color: #777777;
-}
-
-.propose-entry {
-  display: flex;
-  justify-content: center;
-  padding: 3vw 0;
-
-  .propose-entry-text {
-    font-size: 3.2vw;
-    color: #ffffff;
-    background-color: #b70030;
-    padding: 2vw 5vw;
-    border-radius: 5vw;
-  }
 }
 
 .scroll-bottom-spacer {

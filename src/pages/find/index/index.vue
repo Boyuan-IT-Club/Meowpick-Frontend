@@ -37,10 +37,7 @@
     <div class="category" />
     <div class="recommend" />
 
-    <!-- 新增提案入口 -->
-    <view class="propose-entry" @click="goToPropose">
-      <text class="propose-entry-text">没有想搜的课程？点击这里新增课程</text>
-    </view>
+    <ProposalSearchEntry />
   </view>
 </template>
 
@@ -52,6 +49,7 @@ import { onShow, onPageScroll } from "@dcloudio/uni-app";
 import { http } from "@/config";
 import PubSub from "@/config/utils/pubsub";
 import find from "@/components/find/index.vue";
+import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
 
 const tokenStore = useTokenStore();
 const recentText = ref("");
@@ -89,12 +87,6 @@ const deleteHistory = () => {
   recent.value = [];
   // 接口已变更，暂时注释
   // http.SearchController.removeRecent(tokenStore.userId);
-};
-
-const goToPropose = () => {
-  uni.navigateTo({
-    url: "/pages/proposal/propose"
-  });
 };
 
 function safeDecode(str?: string): string {
@@ -194,19 +186,5 @@ function safeDecode(str?: string): string {
     }
   }
 
-  .propose-entry {
-    margin-top: 8vw;
-    display: flex;
-    justify-content: center;
-    padding: 3vw 0;
-
-    .propose-entry-text {
-      font-size: 3.2vw;
-      color: #ffffff;
-      background-color: #b70030;
-      padding: 2vw 5vw;
-      border-radius: 5vw;
-    }
-  }
 }
 </style>
