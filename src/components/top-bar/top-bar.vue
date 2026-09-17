@@ -20,11 +20,6 @@
         </view>
       </view>
     </view>
-    <image
-      class="chosen-search"
-      src="../../images/chosen_line.png"
-      :style="{ marginLeft: `${7.33 + selected * (50 / 3)}vw` }"
-    />
   </view>
   <view class="ellipse" />
 </template>
@@ -77,21 +72,27 @@ const switchTab = (page: string) => {
     align-items: end;
 
     .tab-bar-item {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
       color: #ffffff;
       font-size: 4vw;
       transition: all 1s ease-in-out;
-      margin: auto;
       letter-spacing: 0.5vw;
     }
-  }
 
-  .chosen-search {
-    position: absolute;
-    width: 6.4vw;
-    height: 1vw;
-    z-index: 99;
-    margin-top: 2vw;
-    transition: all 0.5s ease-in-out;
+    .currentTar::after {
+      content: "";
+      position: absolute;
+      top: calc(100% + 2vw);
+      left: 50%;
+      width: 6.4vw;
+      height: 1vw;
+      border-radius: 0.5vw;
+      background-color: #ffffff;
+      transform: translateX(-50%);
+    }
   }
 }
 
