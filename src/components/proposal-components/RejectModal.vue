@@ -162,7 +162,7 @@ const handleConfirm = () => {
     height: 80rpx;
     line-height: 80rpx;
     border-radius: 40rpx;
-    background: linear-gradient(90deg, #ff4d4f, #ff7875);
+    background: #b70030;
     color: #fff;
     font-size: 28rpx;
     border: none;

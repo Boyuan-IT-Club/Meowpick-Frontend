@@ -184,7 +184,7 @@ export default defineComponent({
   justify-content: center;
   gap: 10rpx;
   padding: 30rpx;
-  background: linear-gradient(90deg, #b70030, #ff4d6a);
+  background: #b70030;
   border-radius: 20rpx;
   margin-top: 20rpx;
   flex-shrink: 0;

@@ -1039,7 +1039,7 @@ const handleLoadMore = () => {
 .add-btn {
   width: 15vw;
   height: 15vw;
-  background: linear-gradient(135deg, #b70030, #ff4d6a);
+  background: #b70030;
   color: white;
   border-radius: 50%;
   border: none;
@@ -1073,7 +1073,7 @@ const handleLoadMore = () => {
   }
   
   .empty-btn {
-    background: linear-gradient(90deg, #b70030, #ff4d6a);
+    background: #b70030;
     color: white;
     border: none;
     border-radius: 40rpx;
@@ -1230,7 +1230,7 @@ const handleLoadMore = () => {
     height: 80rpx;
     line-height: 80rpx;
     border-radius: 40rpx;
-    background: linear-gradient(90deg, #b70030, #ff4d6a);
+    background: #b70030;
     color: #fff;
     font-size: 28rpx;
     border: none;
