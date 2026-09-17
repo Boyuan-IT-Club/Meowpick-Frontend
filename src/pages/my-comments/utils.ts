@@ -2,12 +2,13 @@ import type { DtoCommentVO } from "@/api/data-contracts";
 import { http } from "@/config";
 
 export function useCourseComment() {
-  const page = shallowRef(0);
+  const FIRST_PAGE = 1;
+  const page = shallowRef(FIRST_PAGE);
   const list = ref<DtoCommentVO[]>([]);
   let query = true;
 
   function fetch(page: number) {
-    if (page === 0) {
+    if (page === FIRST_PAGE) {
       query = true;
       list.value = [];
     }

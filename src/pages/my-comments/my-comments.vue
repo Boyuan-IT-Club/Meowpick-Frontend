@@ -144,7 +144,8 @@ import proposalBlackIcon from "@/images/add_black.png";
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
 const proposalList = ref<DtoProposalVO[]>([]);
-const commentPage = shallowRef(0);
+const COMMENT_FIRST_PAGE = 1;
+const commentPage = shallowRef(COMMENT_FIRST_PAGE);
 const proposalPage = ref(1);
 const commentHasMore = ref(true);
 const proposalHasMore = ref(true);
@@ -312,7 +313,7 @@ onShow(() => {
   uni.hideTabBar();
   fetchUserProfile();
   if (activeTab.value === 'comment') {
-    fetchComments(0);
+    fetchComments(COMMENT_FIRST_PAGE);
   } else if (activeTab.value === 'proposal') {
     fetchProposals(1, true);
   }
@@ -321,18 +322,18 @@ onShow(() => {
 const switchTab = (tab: 'comment' | 'proposal') => {
   activeTab.value = tab;
   if (tab === 'comment') {
-    fetchComments(0);
+    fetchComments(COMMENT_FIRST_PAGE);
   } else {
     fetchProposals(1, true);
   }
 };
 
 function fetchComments(page: number) {
-  if (commentLoading.value || (!commentHasMore.value && page > 0)) return;
+  if (commentLoading.value || (!commentHasMore.value && page > COMMENT_FIRST_PAGE)) return;
   commentLoading.value = true;
   loading.value = true;
 
-  if (page === 0) {
+  if (page === COMMENT_FIRST_PAGE) {
     commentList.value = [];
     commentHasMore.value = true;
   }
