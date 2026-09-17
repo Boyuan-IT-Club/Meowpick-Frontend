@@ -679,7 +679,7 @@ const submit = async () => {
 
 .card {
     background: #fff;
-    border-radius: 20rpx;
+    border-radius: var(--app-component-radius, 5vw);
     padding: 30rpx;
     margin-bottom: 30rpx;
     box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.02);
@@ -821,7 +821,7 @@ const submit = async () => {
     font-size: 28rpx;
     color: #333;
     background-color: #f9f9f9;
-    border-radius: 12rpx;
+    border-radius: var(--app-component-radius, 5vw);
     box-sizing: border-box;
     line-height: 1.6;
 }
@@ -846,7 +846,7 @@ const submit = async () => {
     width: 100%;
     height: 90rpx;
     line-height: 90rpx;
-    border-radius: 45rpx;
+    border-radius: var(--app-component-radius, 5vw);
     background: #b70030;
     color: #fff;
     font-size: 32rpx;

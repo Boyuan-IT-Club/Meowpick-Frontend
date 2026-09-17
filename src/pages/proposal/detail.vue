@@ -290,7 +290,7 @@ const goBack = () => {
   margin-left: 5vw;
   width: 89vw;
   background-color: #fff1f0;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
   padding: 4vw;
 
   .reject-title {
@@ -364,7 +364,7 @@ const goBack = () => {
 .go-course-btn {
   width: 84vw;
   margin: 7vw auto 2vw;
-  border-radius: 5vw;
+  border-radius: var(--app-component-radius, 5vw);
   background: #b70030;
   color: #fff;
   font-size: 3.8vw;

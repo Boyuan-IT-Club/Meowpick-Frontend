@@ -74,7 +74,7 @@ const handleConfirm = () => {
 .modal-content {
   width: 100%;
   background-color: #fff;
-  border-radius: 24rpx 24rpx 0 0;
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   animation: slideUp 0.3s ease;
 }
 
@@ -125,7 +125,7 @@ const handleConfirm = () => {
     font-size: 28rpx;
     color: #333;
     background: #f9f9f9;
-    border-radius: 16rpx;
+    border-radius: var(--app-component-radius, 5vw);
     border: 1rpx solid #e8e8e8;
     box-sizing: border-box;
     line-height: 1.6;
@@ -150,7 +150,7 @@ const handleConfirm = () => {
     flex: 1;
     height: 80rpx;
     line-height: 80rpx;
-    border-radius: 40rpx;
+    border-radius: var(--app-component-radius, 5vw);
     background: #f5f5f5;
     color: #666;
     font-size: 28rpx;
@@ -161,7 +161,7 @@ const handleConfirm = () => {
     flex: 1;
     height: 80rpx;
     line-height: 80rpx;
-    border-radius: 40rpx;
+    border-radius: var(--app-component-radius, 5vw);
     background: #b70030;
     color: #fff;
     font-size: 28rpx;

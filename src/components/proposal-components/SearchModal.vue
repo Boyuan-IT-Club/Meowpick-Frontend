@@ -210,7 +210,7 @@ export default defineComponent({
   width: 100%;
   height: 85vh;
   background: #fff;
-  border-radius: 40rpx 40rpx 0 0;
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   padding: 40rpx;
   display: flex;
   flex-direction: column;
@@ -261,7 +261,7 @@ export default defineComponent({
   height: 80rpx;
   padding: 0 30rpx;
   background: #F5F5F5;
-  border-radius: 40rpx;
+  border-radius: var(--app-component-radius, 5vw);
   font-size: 28rpx;
   color: #333;
 }
@@ -273,7 +273,7 @@ export default defineComponent({
   gap: 4rpx;
   padding: 10rpx 20rpx;
   background: #FFF0F6;
-  border-radius: 12rpx;
+  border-radius: var(--app-component-radius, 5vw);
   min-width: 80rpx;
 }
 

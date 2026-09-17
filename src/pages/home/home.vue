@@ -95,7 +95,7 @@ const goToSearch = () => {
             display: flex;
             align-items: center;
             padding-left: 3.6vw;
-            border-radius: 4.8vw;
+            border-radius: var(--app-component-radius, 5vw);
             background: linear-gradient(105deg, #e72a25, #ea6045);
             box-shadow: 2px 2px 16px 0 #0000001f;
 
@@ -106,7 +106,7 @@ const goToSearch = () => {
                 right: 0.25vw;
                 bottom: 0.25vw;
                 left: 0.25vw;
-                border-radius: 4.55vw;
+                border-radius: calc(var(--app-component-radius, 5vw) - 0.25vw);
                 background-color: #ffffff;
             }
 

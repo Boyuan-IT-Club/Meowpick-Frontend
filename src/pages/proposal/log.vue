@@ -378,7 +378,7 @@ const goBack = () => {
 
 .log-card {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: var(--app-component-radius, 5vw);
   padding: 12px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
   border: 1px solid #f2f2f2;

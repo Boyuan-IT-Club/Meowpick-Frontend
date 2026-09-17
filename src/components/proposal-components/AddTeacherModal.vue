@@ -263,7 +263,7 @@ export default defineComponent({
   height: 85vh;
   box-sizing: border-box;
   background: #fff;
-  border-radius: 40rpx 40rpx 0 0;
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   padding: 40rpx;
   display: flex;
   flex-direction: column;
@@ -280,7 +280,7 @@ export default defineComponent({
   box-sizing: border-box;
   padding: 0 30rpx;
   background: #f5f5f5;
-  border-radius: 40rpx;
+  border-radius: var(--app-component-radius, 5vw);
   font-size: 28rpx;
   color: #333;
 }
@@ -293,7 +293,7 @@ export default defineComponent({
   gap: 4rpx;
   padding: 10rpx 20rpx;
   background: #fff0f6;
-  border-radius: 12rpx;
+  border-radius: var(--app-component-radius, 5vw);
   min-width: 80rpx;
 }
 .add-icon { font-size: 40rpx; color: #b70030; line-height: 1; }
@@ -333,7 +333,7 @@ export default defineComponent({
   width: 100%;
   height: 90rpx;
   line-height: 90rpx;
-  border-radius: 45rpx;
+  border-radius: var(--app-component-radius, 5vw);
   background: #b70030;
   color: #fff;
   font-size: 32rpx;

@@ -100,7 +100,7 @@ const goToUpdate = () => {
         bottom: 3.6vw;
         left: 2.35vw;
         background-color: #ffffff;
-        border-radius: 4.4vw;
+        border-radius: var(--app-component-radius, 5vw);
         box-shadow: 0 1vw 2.4vw #0000002b;
       }
 
@@ -208,7 +208,7 @@ const goToUpdate = () => {
       box-shadow: 2px 2px 16px 0px #0000001f;
       width: 36.5vw;
       height: 30vw;
-      border-radius: 5vw;
+      border-radius: var(--app-component-radius, 5vw);
       .title {
         display: flex;
         justify-content: center;

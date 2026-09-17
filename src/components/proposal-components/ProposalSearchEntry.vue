@@ -48,7 +48,7 @@ const goToPropose = () => {
   color: #8f1735;
   background-color: #fff9fa;
   border: 2rpx solid #ead4da;
-  border-radius: 44rpx;
+  border-radius: var(--app-component-radius, 5vw);
   box-shadow: 0 6rpx 16rpx rgba(75, 28, 40, 0.08);
 }
 

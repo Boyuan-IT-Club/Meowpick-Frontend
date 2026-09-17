@@ -744,7 +744,7 @@ const handleLoadMore = () => {
   display: flex;
   align-items: center;
   background-color: #ffffff;
-  border-radius: 40rpx;
+  border-radius: var(--app-component-radius, 5vw);
   height: 11vw;
   padding: 0 3vw;
   border: 0.45vw solid #b70030;
@@ -790,7 +790,7 @@ const handleLoadMore = () => {
   background-color: #ffffff;
   color: #b70030;
   border: 1px solid #b70030;
-  border-radius: 40rpx;
+  border-radius: var(--app-component-radius, 5vw);
   height: 11vw;
   padding: 0 4vw;
   font-size: 3.5vw;
@@ -882,6 +882,7 @@ const handleLoadMore = () => {
 
 .proposal-item {
   @apply bg-white rounded p-4 my-3 shadow-md;
+  border-radius: var(--app-component-radius, 5vw);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1076,7 +1077,7 @@ const handleLoadMore = () => {
     background: #b70030;
     color: white;
     border: none;
-    border-radius: 40rpx;
+    border-radius: var(--app-component-radius, 5vw);
     padding: 2vw 8vw;
     font-size: 3.5vw;
     box-shadow: 0 4px 12px rgba(183, 0, 48, 0.2);
@@ -1109,7 +1110,7 @@ const handleLoadMore = () => {
 .modal-content {
   width: 100%;
   background-color: #fff;
-  border-radius: 24rpx 24rpx 0 0;
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   max-height: 80vh;
   overflow-y: auto;
   animation: slideUp 0.3s ease;
@@ -1218,7 +1219,7 @@ const handleLoadMore = () => {
     flex: 1;
     height: 80rpx;
     line-height: 80rpx;
-    border-radius: 40rpx;
+    border-radius: var(--app-component-radius, 5vw);
     background: #f5f5f5;
     color: #666;
     font-size: 28rpx;
@@ -1229,7 +1230,7 @@ const handleLoadMore = () => {
     flex: 1;
     height: 80rpx;
     line-height: 80rpx;
-    border-radius: 40rpx;
+    border-radius: var(--app-component-radius, 5vw);
     background: #b70030;
     color: #fff;
     font-size: 28rpx;
