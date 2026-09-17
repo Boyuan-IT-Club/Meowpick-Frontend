@@ -602,14 +602,23 @@ const submit = async () => {
                 showUsername: formData.showUsername
             };
 
-            const res = await http.ProposalController.proposalAddCreate(requestBody);
+            const isResubmitting = Boolean(editProposalId.value);
+            const res = isResubmitting
+                ? await http.ProposalController.proposalResubmitCreate(editProposalId.value, requestBody)
+                : await http.ProposalController.proposalAddCreate(requestBody);
 
             if (res.data && res.data.code === 0) {
-                uni.showToast({ title: '提交成功', icon: 'success' });
+                uni.showToast({ title: isResubmitting ? '重新提交成功' : '提交成功', icon: 'success' });
                 uni.$emit('proposalListShouldRefresh');
                 setTimeout(() => uni.navigateBack(), 1500);
             } else {
-                uni.showToast({ title: getProposalSubmitErrorMessage(res.data?.msg, '提交失败'), icon: 'none' });
+                uni.showToast({
+                    title: getProposalSubmitErrorMessage(
+                        res.data?.msg,
+                        isResubmitting ? '重新提交失败' : '提交失败'
+                    ),
+                    icon: 'none'
+                });
             }
         }
     } catch (error: any) {
