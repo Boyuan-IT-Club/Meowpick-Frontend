@@ -15,24 +15,6 @@
       <image src="@/images/addTag-icon.png" class="icon" />
       <text class="tip">添加标签</text>
     </view>
-    <view class="tag-box-chosen">
-      <view class="chosen-title">
-        <image src="@/images/chosen-icon.png" class="icon" />
-        <text class="tip">已选择</text>
-      </view>
-      <view class="selected-box">
-        <view
-          v-for="item of SelectedTags"
-          class="tag-item"
-          @click="RemoveTags(item.text)"
-        >
-          <image :src="item.icon" class="emoji" />
-          <text class="tag-txt">{{ item.text }}</text>
-          <image src="@/images/deletetag.png" class="delete-icon" />
-        </view>
-
-      </view>
-    </view>
     <view class="tag-box">
       <view class="box-title">
         <image src="@/images/choose-icon.png" class="icon" />
@@ -41,9 +23,10 @@
       <view class="chosen-box">
         <view
           v-for="item of TotalTags"
+          :key="item.text"
           class="tag-item"
           :style="{ backgroundColor: item.isSelected ? '#D3D3D3' : '#f1f1f1' }"
-          @click="AddTags(item.text)"
+          @click="toggleTag(item.text)"
         >
           <image :src="item.icon" class="emoji" />
           <text class="tag-txt">{{ item.text }}</text>
@@ -96,38 +79,30 @@ const goBack = () => {
     delta: 1
   });
 };
-function AddTags(text: string) {
-  if (SelectedTags.value.length >= 4) {
-    const isAlreadySelected = SelectedTags.value.some(tag => tag.text === text);
-    if (!isAlreadySelected) {
-      uni.showToast({
-        title: "最多添加4个",
-        icon: "none"
-      });
-    }
+function toggleTag(text: string) {
+  const tag = TotalTags.value.find(item => item.text === text);
+  if (!tag) return;
+
+  if (tag.isSelected) {
+    tag.isSelected = false;
+    SelectedTags.value = SelectedTags.value.filter(
+      selectedTag => selectedTag.text !== text
+    );
+    tags.value = tags.value.filter(tagText => tagText !== text);
     return;
   }
-  for (const tag of TotalTags.value) {
-    if (tag.text === text && !tag.isSelected) {
-      tag.isSelected = true;
-      SelectedTags.value.push(tag);
-      tags.value.push(tag.text);
-      break;
-    }
-  }
-}
 
-function RemoveTags(text: string) {
-  for (const tag of SelectedTags.value) {
-    if (tag.text === text && tag.isSelected) {
-      tag.isSelected = false;
-      SelectedTags.value = SelectedTags.value.filter(
-        (selectedTag) => selectedTag.text !== text
-      );
-      tags.value = tags.value.filter((tag) => tag !== text);
-      break;
-    }
+  if (SelectedTags.value.length >= 4) {
+    uni.showToast({
+      title: "最多添加4个",
+      icon: "none"
+    });
+    return;
   }
+
+  tag.isSelected = true;
+  SelectedTags.value.push(tag);
+  tags.value.push(tag.text);
 }
 
 const commit = async () => {
@@ -212,72 +187,6 @@ const commit = async () => {
       margin-left: 2vw;
     }
   }
-  .tag-box-chosen {
-    border: 0.5vw solid;
-    //border-image-source: linear-gradient(111.97deg, #de3b3b 43.45%, #ea8120 108.2%);
-    //border-image-slice: 1;
-    border-color: #de3b3b;
-    border-radius: 3.5vw;
-    width: 89.33vw;
-    height: auto;
-    margin-left: 5vw;
-    margin-top: 5vw;
-    padding-bottom: 4vw;
-    .chosen-title {
-      font-size: 4.2vw;
-      letter-spacing: 0.3vw;
-      margin-top: 4vw;
-      margin-left: 3vw;
-      display: flex;
-      flex-direction: row;
-      .icon {
-        width: 5vw;
-        height: 5vw;
-      }
-      .tip {
-        font-size: 4.2vw;
-        letter-spacing: 0.3vw;
-        margin-left: 2vw;
-      }
-    }
-    .selected-box {
-      display: flex;         /* 横向排列 */
-      flex-wrap: wrap;       /* 超出换行 */
-      width: 85vw;           /* 保持和下面可选标签一致 */
-      margin-left: 3vw;      /* 调整和box-title对齐 */
-      .tag-item {
-        position: relative;  /* 方便叉号定位 */
-        background: #f1f1f1;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        padding: 1vw;
-        border-radius: 2vw;
-        width: 18vw;
-        margin-left: 2vw;
-        margin-top: 2vw;
-
-        .emoji {
-          width: 6.4vw;
-          height: 6.4vw;
-        }
-        .tag-txt {
-          margin-top: 1vw;
-          margin-left: 1vw;
-          font-size: 4vw;
-          white-space: nowrap;
-        }
-        .delete-icon {
-          position: absolute;
-          top: -2vw;
-          right: -2vw;
-          width: 4vw;
-          height: 4vw;
-        }
-      }
-    }
-
-  }
   .tag-box {
     border-style: dashed; /* 设置边框样式为虚线 */
     border-color: #de3b3b; /* 设置边框颜色 */
@@ -331,7 +240,7 @@ const commit = async () => {
 }
 .add-comment {
   position: absolute;
-  top: 135vw;
+  top: 100vw;
 
   .comment-title {
     margin-top: 5vw;
@@ -371,7 +280,7 @@ const commit = async () => {
 }
 .comment-button {
   position: absolute;
-  top: 190vw;
+  top: 155vw;
   left: 27vw;
   background-color: #b70030;
   box-shadow: 4px 4px 16px 0px #00000026;
