@@ -59,7 +59,7 @@
 
                   <view class="detail-row" v-if="log.details?.teachers">
                     <text class="d-label">开课教师：</text>
-                    <text class="d-val">{{ Array.isArray(log.details.teachers) ? log.details.teachers.join('、') : log.details.teachers }}</text>
+                    <text class="d-val">{{ formatTeacherNames(log.details.teachers) }}</text>
                   </view>
 
                   <view class="detail-row" v-if="log.details?.campuses">
@@ -99,6 +99,7 @@
 import { ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { http } from '@/config';
+import { formatTeacherNames } from '@/utils/teacher';
 
 interface TimelineLog {
   logId: string;

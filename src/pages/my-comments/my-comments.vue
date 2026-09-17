@@ -140,6 +140,7 @@ import commentWhiteIcon from "@/images/comment_white.png";
 import commentBlackIcon from "@/images/comment_black.png";
 import proposalWhiteIcon from "@/images/add_white.png";
 import proposalBlackIcon from "@/images/add_black.png";
+import { formatTeacherNames } from "@/utils/teacher";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -283,10 +284,7 @@ function displayCourse(item: DtoProposalVO): any {
 }
 
 function teachersText(teachers: any[] = []): string {
-  return teachers
-    .map((teacher: any) => typeof teacher === 'string' ? teacher : `${teacher.name || ''}${teacher.title || ''}`)
-    .filter(Boolean)
-    .join('、');
+  return formatTeacherNames(teachers);
 }
 
 function isCourseFieldChanged(item: DtoProposalVO, field: 'name' | 'campuses' | 'department' | 'category' | 'teachers'): boolean {
@@ -294,9 +292,7 @@ function isCourseFieldChanged(item: DtoProposalVO, field: 'name' | 'campuses' | 
   if (!finalCourse) return false;
   const stringify = (value: any) => {
     if (field === 'teachers') {
-      return Array.isArray(value)
-        ? value.map((teacher: any) => typeof teacher === 'string' ? teacher : `${teacher.name || ''}${teacher.title || ''}`).join('、')
-        : '';
+      return formatTeacherNames(value);
     }
     return Array.isArray(value) ? value.join('、') : value || '';
   };

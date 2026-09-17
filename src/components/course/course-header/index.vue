@@ -28,7 +28,7 @@
           class="content"
           :class="{ changed: isChanged('teachers') }"
         >
-          {{ teacherText(teacher) }}
+          {{ formatTeacherName(teacher) }}
         </view>
         <template v-if="isChanged('teachers')">
           <view
@@ -36,7 +36,7 @@
             :key="`final-${teacherKey(teacher, index)}`"
             class="content final-value"
           >
-            {{ teacherText(teacher) }}
+            {{ formatTeacherName(teacher) }}
           </view>
         </template>
       </view>
@@ -76,6 +76,7 @@
 </template>
 <script setup lang="ts">
 import type { DtoCourseVO } from "@/api/data-contracts";
+import { formatTeacherName, formatTeacherNames } from "@/utils/teacher";
 
 type Props = {
   data: DtoCourseVO;
@@ -93,19 +94,11 @@ type Props = {
 };
 const props = defineProps<Props>();
 
-const teacherText = (teacher: { name?: string; title?: string } | string) => {
-  if (typeof teacher === "string") return teacher;
-  return [teacher.name, teacher.title].filter(Boolean).join("");
-};
-
 const teacherKey = (teacher: { name?: string; title?: string } | string, index: number) => (
-  `${teacherText(teacher)}-${index}`
+  `${formatTeacherName(teacher)}-${index}`
 );
 
-const teachersText = (teachers?: Array<{ name?: string; title?: string } | string>) => (teachers || [])
-  .map(teacherText)
-  .filter(Boolean)
-  .join("、");
+const teachersText = (teachers?: Array<{ name?: string; title?: string } | string>) => formatTeacherNames(teachers);
 
 const campusesText = (campuses?: string[]) => (campuses || []).join("、");
 

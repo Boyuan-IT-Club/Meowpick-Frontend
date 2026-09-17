@@ -11,9 +11,10 @@
         <view class="circle" />
         <view
           v-for="item of props.data.teachers"
+          :key="formatTeacherName(item)"
           class="instructor"
         >
-          {{ item }}
+          {{ formatTeacherName(item) }}
         </view>
       </view>
       <view class="tag">
@@ -41,6 +42,7 @@ import type { DtoCommentVO } from "@/api/data-contracts";
 import { Emoji, limitedTags } from "@/utils/tags";
 import Liked from "@/images/like_active.png";
 import Like from "@/images/like-icon.png";
+import { formatTeacherName } from "@/utils/teacher";
 
 type Props = {
   data: DtoCommentVO;

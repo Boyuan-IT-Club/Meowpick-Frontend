@@ -198,6 +198,7 @@ import { http } from '@/config';
 import { campusesData } from '@/data/mappingData';
 import SearchModal from '@/components/proposal-components/SearchModal.vue';
 import RejectModal from '@/components/proposal-components/RejectModal.vue';
+import { formatTeacherNames } from '@/utils/teacher';
 
 interface Proposal {
   id: string;
@@ -333,9 +334,7 @@ const mapProposalItem = (item: any): Proposal => {
   const courseValue = (courseData: any, field: 'name' | 'campus' | 'department' | 'category' | 'teachers') => {
     if (field === 'campus') return Array.isArray(courseData?.campuses) ? courseData.campuses.join('、') : '';
     if (field === 'teachers') {
-      return Array.isArray(courseData?.teachers)
-        ? courseData.teachers.map((teacher: any) => typeof teacher === 'string' ? teacher : `${teacher.name || ''}${teacher.title || ''}`).join('、')
-        : '';
+      return formatTeacherNames(courseData?.teachers);
     }
     return courseData?.[field] || '';
   };
@@ -352,9 +351,7 @@ const mapProposalItem = (item: any): Proposal => {
     courseName: course.name || item.title || '未知课程',
     campus: Array.isArray(course.campuses) ? course.campuses.join('、') : '',
     department: course.department || '',
-    teachers: Array.isArray(course.teachers)
-      ? course.teachers.map((t: any) => typeof t === 'string' ? t : `${t.name || ''}${t.title || ''}`).join('、')
-      : '',
+    teachers: formatTeacherNames(course.teachers),
     category: course.category || '',
     creatorId: item.userId || '',
     finalCourseId: getProposalCourseId(item),

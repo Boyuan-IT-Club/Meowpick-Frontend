@@ -13,8 +13,9 @@
         <view class="circle" />
         <view
           v-for="item of props.data?.teacherList"
+          :key="item.id || formatTeacherName(item)"
           class="instructor"
-          >{{ item.name }}</view
+          >{{ formatTeacherName(item) }}</view
         >
       </view>
       <view class="tip">
@@ -34,6 +35,7 @@
 <script setup lang="ts">
 import type { DtoCourseVO } from "@/api/data-contracts";
 import { Emoji, getTop3List } from "@/utils/tags";
+import { formatTeacherName } from "@/utils/teacher";
 
 type Props = {
   data: DtoCourseVO;

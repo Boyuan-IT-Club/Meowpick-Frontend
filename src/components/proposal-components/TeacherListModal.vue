@@ -8,7 +8,7 @@
       <view class="teacher-list">
         <view class="teacher-item" v-for="(teacher, index) in teachers" :key="index" @click="handleEdit(index)">
           <view class="teacher-info">
-            <view class="teacher-name">{{ teacher.name }}{{ teacher.title || '' }}</view>
+            <view class="teacher-name">{{ formatTeacherName(teacher) }}</view>
             <view class="teacher-detail">{{ teacher.teacherId ? '已有教师' : '新增教师' }}</view>
           </view>
           <view class="delete-teacher" @click.stop="handleRemove(index)">×</view>
@@ -27,6 +27,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
+import { formatTeacherName } from '@/utils/teacher';
 
 interface Teacher {
   name: string;
@@ -67,6 +68,7 @@ export default defineComponent({
     };
 
     return {
+      formatTeacherName,
       handleAdd,
       handleEdit,
       handleRemove,

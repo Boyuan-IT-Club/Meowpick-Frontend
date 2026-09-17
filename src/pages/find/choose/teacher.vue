@@ -16,8 +16,8 @@
                 <view class="circle" />
                 <view class="department">{{ course.department }}</view>
                 <view class="circle" />
-                <view v-for="teacher of course.teacherList" :key="teacher.id" class="instructor">{{
-                  teacher.name
+                <view v-for="teacher of course.teacherList" :key="teacher.id || formatTeacherName(teacher)" class="instructor">{{
+                  formatTeacherName(teacher)
                 }}</view>
               </view>
               <view class="tip">
@@ -44,6 +44,7 @@ import { useChoose } from "./teacher";
 import { Emoji, getTop3List } from "@/utils/tags";
 import { onLoad } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
+import { formatTeacherName } from "@/utils/teacher";
 
 const { keyword, rows, page, jump } = useChoose();
 onLoad((options: any) => {

@@ -18,8 +18,8 @@
       <view class="teachers" v-if="props.data.course?.teachers?.length">
         <view class="circle" />
         <view class="teacher-list">
-          <view v-for="teacher of props.data.course.teachers" :key="typeof teacher === 'string' ? teacher : teacher.name" class="instructor">
-            {{ typeof teacher === 'string' ? teacher : `${teacher.name || ''}${teacher.title || ''}` }}
+          <view v-for="teacher of props.data.course.teachers" :key="formatTeacherName(teacher)" class="instructor">
+            {{ formatTeacherName(teacher) }}
           </view>
         </view>
       </view>
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import type { DtoProposalVO } from "@/api/data-contracts";
+import { formatTeacherName } from "@/utils/teacher";
 
 type Props = {
   data: DtoProposalVO;

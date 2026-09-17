@@ -25,7 +25,7 @@
               :class="{ active: selectedTeacherId === teacher.id }"
               @click="selectTeacherName(teacher)"
             >
-              <view class="teacher-name">{{ teacher.name }}{{ teacher.title || '' }}</view>
+              <view class="teacher-name">{{ formatTeacherName(teacher) }}</view>
               <view v-if="teacher.courses.length" class="teacher-courses">已开课程：{{ teacher.courses.join('、') }}</view>
             </view>
             <view v-if="teacherNameKeyword && filteredTeacherNames.length === 0" class="no-result">
@@ -35,7 +35,7 @@
         </scroll-view>
 
         <view v-if="selectedTeacherId" class="selected-hint">
-          已选择：{{ teacherData.name }}{{ teacherData.title || '' }}
+          已选择：{{ formatTeacherName(teacherData) }}
         </view>
       </template>
 
@@ -74,6 +74,7 @@
 import { defineComponent, reactive, watch, ref } from 'vue';
 import { http } from '@/config';
 import { teacherTitles } from '@/data/mappingData';
+import { formatTeacherName } from '@/utils/teacher';
 
 interface Teacher {
   name: string;
@@ -239,6 +240,7 @@ export default defineComponent({
     };
 
     return {
+      formatTeacherName,
       mode, teacherData, teacherNameKeyword, selectedTeacherId, filteredTeacherNames,
       teacherNameLoading, teacherTitles, handleTeacherNameSearch, selectTeacherName,
       openNewTeacherForm, backToExistingSearch, toggleTitle, handleConfirm, handleClose
