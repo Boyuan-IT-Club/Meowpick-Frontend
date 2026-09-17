@@ -5,11 +5,12 @@
         <view class="brand-title"><text class="brand-en">ECNU</text><text class="brand-cn">选课猫</text></view>
         <image :src="Logo" class="logo" mode="widthFix" />
         <view class="search-table">
-            <image
-                src="../../images/search_table.png"
-                class="search-button"
-                @click="goToSearch"
-            />
+            <view class="search-button" @click="goToSearch">
+                <view class="search-surface">
+                    <text class="search-placeholder">搜索课程类别、名称、院系或任课教师</text>
+                    <view class="search-icon" aria-hidden="true" />
+                </view>
+            </view>
         </view>
         <ToolBox class="toolbox" />
         <!-- <DebugPanel class="debug-panel" /> -->
@@ -84,6 +85,77 @@ const goToSearch = () => {
         left: 5vw;
         width: 92vw;
         height: 20vw;
+
+        .search-surface {
+            position: absolute;
+            top: 3.3vw;
+            right: 4.5vw;
+            bottom: 4.3vw;
+            left: 3.5vw;
+            display: flex;
+            align-items: center;
+            padding-left: 3.6vw;
+            border-radius: 4.8vw;
+            background: linear-gradient(105deg, #e72a25, #ea6045);
+            box-shadow: 2px 2px 16px 0 #0000001f;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0.25vw;
+                right: 0.25vw;
+                bottom: 0.25vw;
+                left: 0.25vw;
+                border-radius: 4.55vw;
+                background-color: #ffffff;
+            }
+
+            .search-placeholder {
+                position: relative;
+                z-index: 1;
+                flex: 1;
+                color: #808080;
+                font-size: 3.5vw;
+                font-weight: 400;
+                line-height: 1;
+                white-space: nowrap;
+            }
+
+            .search-icon {
+                position: relative;
+                z-index: 1;
+                flex-shrink: 0;
+                box-sizing: border-box;
+                width: 3vw;
+                height: 3vw;
+                margin-right: 4.4vw;
+
+                &::before {
+                    content: "";
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    box-sizing: border-box;
+                    width: 2.3vw;
+                    height: 2.3vw;
+                    border: 0.3vw solid #111111;
+                    border-radius: 50%;
+                }
+
+                &::after {
+                    content: "";
+                    position: absolute;
+                    top: 2.05vw;
+                    left: 1.95vw;
+                    width: 1.1vw;
+                    height: 0.3vw;
+                    border-radius: 0.2vw;
+                    background-color: #111111;
+                    transform: rotate(45deg);
+                    transform-origin: left center;
+                }
+            }
+        }
     }
 
     .toolbox {
