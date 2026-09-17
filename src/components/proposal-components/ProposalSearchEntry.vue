@@ -6,7 +6,6 @@
       hover-class="proposal-action-active"
       @click="goToPropose"
     >
-      <text class="proposal-plus">+</text>
       <text class="proposal-label">新增课程</text>
     </view>
   </view>
@@ -23,11 +22,13 @@ const goToPropose = () => {
 <style scoped lang="scss">
 .proposal-entry {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20rpx;
+  gap: 4vw;
   margin: 30rpx auto 8rpx;
   padding: 16rpx 24rpx;
+  text-align: center;
 }
 
 .proposal-hint {
@@ -37,35 +38,26 @@ const goToPropose = () => {
 }
 
 .proposal-action {
-  box-sizing: border-box;
-  min-width: 196rpx;
-  min-height: 88rpx;
-  padding: 0 30rpx;
+  padding: 2vw 8vw;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10rpx;
-  color: #8f1735;
-  background-color: #fff9fa;
-  border: 2rpx solid #ead4da;
+  color: #ffffff;
+  background-color: #b70030;
+  border: none;
   border-radius: var(--app-component-radius, 5vw);
-  box-shadow: 0 6rpx 16rpx rgba(75, 28, 40, 0.08);
+  box-shadow: 0 4px 12px rgba(183, 0, 48, 0.2);
 }
 
 .proposal-action-active {
-  background-color: #f8ecef;
+  background-color: #9a0028;
   transform: scale(0.98);
 }
 
-.proposal-plus {
-  font-size: 36rpx;
-  font-weight: 400;
-  line-height: 1;
-}
-
 .proposal-label {
-  font-size: 28rpx;
-  font-weight: 500;
+  color: #ffffff;
+  font-size: 3.5vw;
+  font-weight: 400;
   line-height: 1;
 }
 </style>
