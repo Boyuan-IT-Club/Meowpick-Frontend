@@ -2,7 +2,7 @@ export function useChoose() {
   const keyword = shallowRef("");
   const rows = ref<object[]>([]);
 
-  const page = ref(0);
+  const page = ref(1);
 
   function search(p: number) {
     if (keyword.value.length > 0) {

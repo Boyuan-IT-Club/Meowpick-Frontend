@@ -123,7 +123,8 @@ const navBarHeight = 44;
 const logs = ref<TimelineLog[]>([]);
 const expandedId = ref<string | null>(null);
 const loading = ref(false);
-const page = ref(0);
+const FIRST_PAGE = 1;
+const page = ref(FIRST_PAGE);
 const pageSize = 20;
 const noMore = ref(false);
 
@@ -204,7 +205,7 @@ const fetchLogs = async (pageNum: number) => {
     if (res.data?.code === 0) {
       const responseData = res.data.data || res.data;
       const newLogs = responseData?.logs || [];
-      if (pageNum === 0) {
+      if (pageNum === FIRST_PAGE) {
         logs.value = newLogs;
       } else {
         logs.value = [...logs.value, ...newLogs];
@@ -213,14 +214,14 @@ const fetchLogs = async (pageNum: number) => {
       const hasValidTotal = typeof total === 'number' && total >= logs.value.length;
       noMore.value = hasValidTotal ? logs.value.length >= total : newLogs.length < pageSize;
     } else {
-      if (pageNum === 0) {
+      if (pageNum === FIRST_PAGE) {
         logs.value = [];
       }
       noMore.value = true;
     }
   } catch (err) {
     console.error('[API] 获取日志失败:', err);
-    if (pageNum === 1) {
+    if (pageNum === FIRST_PAGE) {
       logs.value = [];
     }
     noMore.value = true;
@@ -237,9 +238,9 @@ const loadMore = () => {
 };
 
 onLoad(() => {
-  page.value = 0;
+  page.value = FIRST_PAGE;
   noMore.value = false;
-  fetchLogs(0);
+  fetchLogs(FIRST_PAGE);
 });
 
 const goBack = () => {

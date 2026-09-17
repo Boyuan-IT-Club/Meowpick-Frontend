@@ -1,5 +1,5 @@
 <template>
-  <layout class="background" @on-bottom="handleBottom()">
+  <Layout class="background" @on-bottom="handleBottom">
     <view class="top-bar">
       <view class="go-back" @click="goBack">
         <image src="../../..//images/go-back.png" class="icon" />
@@ -29,13 +29,14 @@
         @click="jump2comment()"
       />
     </view>
-  </layout>
+  </Layout>
 </template>
 
 <script setup lang="ts">
 import { useCourse } from "./index";
 import CommentList from "@/pages/course/index/CommentList.vue";
 import CourseHeader from "@/components/course/course-header/index.vue";
+import Layout from "@/components/layout/index.vue";
 import { onLoad, onShow } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
 

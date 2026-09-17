@@ -114,7 +114,7 @@ export default defineComponent({
       teacherNameLoading.value = true;
       try {
         const res = await http.ProposalController.proposalFieldSuggestionsList({
-          field: 'teacherName', keyword, page: 0, pageSize: 50
+          field: 'teacherName', keyword, page: 1, pageSize: 50
         });
         if (res.data?.code === 0) {
           const responseData: any = res.data.data || res.data;

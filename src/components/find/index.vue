@@ -224,6 +224,8 @@ const jump2List = (keyword: string, type: string) => {
     }
   }
   .suggest-state {
+    box-sizing: border-box;
+    width: 90vw;
     padding: 5vw 0;
     color: #999999;
     font-size: 3.2vw;

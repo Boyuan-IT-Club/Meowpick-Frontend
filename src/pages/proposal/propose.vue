@@ -391,7 +391,7 @@ const hydrateExistingTeacherIdsForApproval = async () => {
             const res = await http.ProposalController.proposalFieldSuggestionsList({
                 field: 'teacherName',
                 keyword: teacher.name.trim(),
-                page: 0,
+                page: 1,
                 pageSize: 50
             });
             if (res.data?.code !== 0) return;

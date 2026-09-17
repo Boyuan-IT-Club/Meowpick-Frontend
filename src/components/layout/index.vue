@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Scroll from "@/components/scroll/index.vue";
+
 let bottomHeight = computed(() =>
   [
     "",
@@ -12,10 +14,12 @@ let bottomHeight = computed(() =>
 const props = defineProps({
   color: { type: String, default: "#fff" }
 });
-const emits = defineEmits("onBottom");
+const emit = defineEmits<{
+  (event: "onBottom"): void;
+}>();
 
 function bottom() {
-  emits("onBottom");
+  emit("onBottom");
 }
 </script>
 <template>
@@ -31,9 +35,9 @@ function bottom() {
       }px)`
     }"
   >
-    <scroll @bottom="bottom">
+    <Scroll @bottom="bottom">
       <slot />
-    </scroll>
+    </Scroll>
   </div>
 </template>
 <style scoped lang="scss" src="./style.scss" />

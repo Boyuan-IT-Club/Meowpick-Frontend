@@ -1,12 +1,13 @@
 import type { DtoCourseVO } from "@/api/data-contracts";
 
 export function useChoose() {
+  const FIRST_PAGE = 1;
   const keyword = shallowRef("");
   const type = shallowRef<"course" | "teacher" | "department" | "category">(
     "course"
   );
   const rows = ref<DtoCourseVO[]>([]);
-  const page = ref(0);
+  const page = ref(FIRST_PAGE);
 
   function jump(id: string) {
     uni.navigateTo({
@@ -33,7 +34,7 @@ export function useChoose() {
           tagCount: course.tagCount || {}
         }));
 
-        if (p === 0) {
+        if (p === FIRST_PAGE) {
           rows.value = courses;
         } else {
           rows.value = [...rows.value, ...courses];
@@ -53,8 +54,8 @@ export function useChoose() {
 
   watch([keyword, type], () => {
     rows.value = [];
-    page.value = 0;
-    search(0);
+    page.value = FIRST_PAGE;
+    search(FIRST_PAGE);
   });
 
   return {

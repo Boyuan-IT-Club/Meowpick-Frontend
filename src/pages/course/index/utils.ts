@@ -5,19 +5,20 @@ type Props = {
 };
 
 export function useCourseComment(p: Props) {
-  const page = shallowRef(0);
+  const FIRST_PAGE = 1;
+  const page = shallowRef(FIRST_PAGE);
   const list = ref<{ [key: string]: CommentVO }>({});
   const pageSize = 10;
   let query = true;
   let loading = false;
 
   function fetch(id: string, page: number) {
-    if (page == 0) {
+    if (page === FIRST_PAGE) {
       query = true;
     }
     if (query && !loading) {
       loading = true;
-      http.CommentController.commentQueryList({ id: id, page, pageSize }).then((res) => {
+      http.CommentController.commentQueryList({ courseId: id, page, pageSize }).then((res) => {
         const responseData = res.data.data || res.data;
         const comments = responseData?.comments || [];
         comments.forEach((comment) => {
@@ -68,16 +69,15 @@ export function useCourseComment(p: Props) {
     }
   }
 
-  watch([list], () => {
-    if (p.id != "") {
-      fetch(p.id, page.value);
-    }
-  });
-  watchEffect(() => {
-    if (p.id != "") {
-      fetch(p.id, page.value);
-    }
-  });
+  watch(
+    [() => p.id, page],
+    ([courseId, currentPage]) => {
+      if (courseId) {
+        fetch(courseId, currentPage);
+      }
+    },
+    { immediate: true }
+  );
 
   return {
     list,

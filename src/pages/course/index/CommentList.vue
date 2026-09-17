@@ -14,8 +14,12 @@ const props = defineProps<{
   id: string;
 }>();
 const { list, like, next, fetch, page } = useCourseComment(props);
-PubSub.subscribe("comment-next", () => {
+const commentNextToken = PubSub.subscribe("comment-next", () => {
   next();
+});
+
+onUnmounted(() => {
+  PubSub.unsubscribe(commentNextToken);
 });
 </script>
 

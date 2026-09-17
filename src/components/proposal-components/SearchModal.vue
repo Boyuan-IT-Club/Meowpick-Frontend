@@ -122,7 +122,7 @@ export default defineComponent({
         const res = await http.ProposalController.proposalFieldSuggestionsList({
           field: props.field,
           keyword,
-          page: 0,
+          page: 1,
           pageSize: 50
         });
 
