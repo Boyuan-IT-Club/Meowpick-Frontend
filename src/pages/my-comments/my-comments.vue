@@ -131,8 +131,8 @@
     v-model="nicknameDraft"
     title="编辑昵称"
     message="昵称将用于展示你的课程贡献，设置后 30 天内不能再次修改。"
-    placeholder="请输入不超过20个字符的昵称"
-    :max-length="20"
+    placeholder="请输入不超过15个字符的昵称"
+    :max-length="15"
     :show-input="true"
     :loading="nicknameSaving"
     :close-on-mask="!nicknameSaving"
@@ -162,6 +162,7 @@ import MyCommentBox from "@/pages/my-comments/MyCommentBox.vue";
 import { formatTeacherNames } from "@/utils/teacher";
 import AppDialog from "@/components/app-dialog/AppDialog.vue";
 import { navigateToPage } from "@/utils/navigation";
+import { getContentReviewError, hasControlCharacters } from "@/utils/contentReview";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -244,26 +245,31 @@ async function saveNickname(value: string) {
     uni.showToast({ title: '请输入昵称', icon: 'none' });
     return;
   }
-  if (Array.from(username).length > 20) {
-    uni.showToast({ title: '昵称不能超过20个字符', icon: 'none' });
+  if (Array.from(username).length > 15) {
+    uni.showToast({ title: '昵称不能超过15个字符', icon: 'none' });
+    return;
+  }
+  if (hasControlCharacters(username)) {
+    uni.showToast({ title: '昵称包含不可用字符，请修改后重试', icon: 'none' });
     return;
   }
 
   nicknameSaving.value = true;
   try {
     const res = await http.UserController.userProfileUpdateCreate({ username });
-    if (res.data?.code === 0) {
+    const errorMessage = getContentReviewError(res.data, 'username', '昵称更新失败，请稍后重试');
+    if (!errorMessage) {
       const profile = res.data.data || res.data;
       userInfo.value.username = profile?.username || username;
       userInfo.value.canEditUsername = false;
       nicknameDialogVisible.value = false;
       uni.showToast({ title: '昵称已更新', icon: 'success' });
     } else {
-      uni.showToast({ title: res.data?.msg || '昵称更新失败', icon: 'none' });
+      uni.showToast({ title: errorMessage, icon: 'none', duration: 3500 });
     }
   } catch (err) {
     console.error('[API] 更新昵称失败:', err);
-    uni.showToast({ title: '昵称更新失败', icon: 'none' });
+    uni.showToast({ title: '网络异常，昵称内容已保留，请稍后重试', icon: 'none', duration: 3500 });
   } finally {
     nicknameSaving.value = false;
   }

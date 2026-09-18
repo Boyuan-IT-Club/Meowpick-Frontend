@@ -56,6 +56,7 @@ import { useCourse } from "@/pages/course/index/index";
 import { Tags, TotalTags, InitTags } from "@/utils/tags";
 import { Ref } from "vue";
 import { navigateBackPage } from "@/utils/navigation";
+import { getContentReviewError } from "@/utils/contentReview";
 
 type Props = {};
 const props = defineProps<Props>();
@@ -106,10 +107,19 @@ function toggleTag(text: string) {
 
 const commit = async () => {
   if (isClicked.value) return; //防重复提交
-  if (!text.value) { //验证内容是否为空
+  const content = text.value.trim();
+  if (!content) { //验证内容是否为空
     uni.showToast({
       title: "未填写吐槽",
       duration: 2000,
+      icon: "none"
+    });
+    return;
+  }
+  if (Array.from(content).length > 140) {
+    uni.showToast({
+      title: "吐槽内容不能超过140个字符",
+      duration: 3000,
       icon: "none"
     });
     return;
@@ -125,15 +135,23 @@ const commit = async () => {
     // 修改请求参数结构以匹配新的后端接口
     const res = await http.CommentController.commentAddCreate({
       courseId: id.value,  // 将 target 改为 courseId
-      content: text.value, // 将 text 改为 content
+      content,
       tags: tags.value
     });
+
+    const errorMessage = getContentReviewError(res.data, 'comment', '吐槽发布失败，请稍后重试');
+    if (errorMessage) {
+      uni.showToast({ title: errorMessage, icon: 'none', duration: 3500 });
+      return;
+    }
 
     navigateBackPage({ //提交成功后返回课程详情界面
       delta: 1
     });
   } catch (error) {
     console.error(error);
+    uni.showToast({ title: '网络异常，已保留填写内容，请稍后重试', icon: 'none', duration: 3500 });
+  } finally {
     isClicked.value = false;
   }
 };
