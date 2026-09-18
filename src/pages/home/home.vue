@@ -23,6 +23,7 @@ import Logo from "@/images/logo.png";
 import DebugPanel from "@/components/DebugPanel.vue";
 import TopBar from "@/components/top-bar/top-bar.vue";
 import { onShow, onPageScroll } from "@dcloudio/uni-app";
+import { navigateToPage } from "@/utils/navigation";
 
 onShow(() => {
     uni.hideTabBar();
@@ -34,9 +35,7 @@ onPageScroll((e) => {
 
 // 跳转逻辑
 const goToSearch = () => {
-    uni.navigateTo({
-        url: "/pages/find/index/index"
-    });
+    navigateToPage("/pages/find/index/index");
 };
 
 </script>

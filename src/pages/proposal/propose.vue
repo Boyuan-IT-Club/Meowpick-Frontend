@@ -174,6 +174,7 @@ import SearchModal from '@/components/proposal-components/SearchModal.vue';
 import TeacherListModal from '@/components/proposal-components/TeacherListModal.vue';
 import AddTeacherModal from '@/components/proposal-components/AddTeacherModal.vue';
 import AppDialog from '@/components/app-dialog/AppDialog.vue';
+import { navigateBackPage } from '@/utils/navigation';
 
 interface Teacher {
   name: string;
@@ -379,7 +380,7 @@ const handleTeacherEditorClose = () => {
 };
 
 const goBack = () => {
-    uni.navigateBack();
+    navigateBackPage();
 };
 
 const fillFormFromProposal = (proposal: any) => {
@@ -601,7 +602,7 @@ const submit = async () => {
             if (res.data && res.data.code === 0) {
                 uni.showToast({ title: '已通过', icon: 'success' });
                 uni.$emit('proposalListShouldRefresh');
-                setTimeout(() => uni.navigateBack(), 1500);
+                setTimeout(() => navigateBackPage(), 1500);
             } else {
                 uni.showToast({ title: getProposalSubmitErrorMessage(res.data?.msg, '操作失败'), icon: 'none' });
             }
@@ -633,7 +634,7 @@ const submit = async () => {
             if (res.data && res.data.code === 0) {
                 uni.showToast({ title: isResubmitting ? '重新提交成功' : '提交成功', icon: 'success' });
                 uni.$emit('proposalListShouldRefresh');
-                setTimeout(() => uni.navigateBack(), 1500);
+                setTimeout(() => navigateBackPage(), 1500);
             } else {
                 uni.showToast({
                     title: getProposalSubmitErrorMessage(

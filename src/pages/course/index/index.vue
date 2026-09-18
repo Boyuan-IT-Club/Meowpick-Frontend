@@ -39,15 +39,14 @@ import { useCourse } from "./index";
 import CommentList from "@/pages/course/index/CommentList.vue";
 import CourseHeader from "@/components/course/course-header/index.vue";
 import Layout from "@/components/layout/index.vue";
-import { onLoad, onShow } from "@dcloudio/uni-app";
+import { onLoad } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
+import { navigateBackPage, navigateToPage } from "@/utils/navigation";
 
 let course_id = "";
 const { fetch, id, course, teachers, trends, contributor } = useCourse();
 onLoad((options: any) => {
   course_id = options.id;
-});
-onShow(() => {
   fetch(course_id);
 });
 
@@ -56,7 +55,7 @@ function handleBottom() {
 }
 
 function jump2comment() {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/course/comment/index?id=${id.value}`
   });
 }
@@ -66,7 +65,7 @@ function format(time: string) {
 }
 
 const goBack = () => {
-  uni.navigateBack({
+  navigateBackPage({
     delta: 1
   });
 };

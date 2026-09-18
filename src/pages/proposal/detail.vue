@@ -52,6 +52,7 @@ import { ref, computed } from 'vue';
 import { onLoad } from "@dcloudio/uni-app";
 import { http } from '@/config';
 import CourseHeader from '@/components/course/course-header/index.vue';
+import { navigateBackPage, navigateToPage } from '@/utils/navigation';
 
 const proposalData = ref<any>({});
 const proposalId = ref('');
@@ -186,11 +187,11 @@ onLoad((options: any) => {
 
 const goToFinalCourse = () => {
   if (!finalCourse.value?.id) return;
-  uni.navigateTo({ url: `/pages/course/index/index?id=${finalCourse.value.id}` });
+  navigateToPage(`/pages/course/index/index?id=${finalCourse.value.id}`);
 };
 
 const goBack = () => {
-  uni.navigateBack();
+  navigateBackPage();
 };
 </script>
 

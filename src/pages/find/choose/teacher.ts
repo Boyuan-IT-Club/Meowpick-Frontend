@@ -1,3 +1,5 @@
+import { navigateToPage } from "@/utils/navigation";
+
 export function useChoose() {
   const keyword = shallowRef("");
   const rows = ref<object[]>([]);
@@ -23,7 +25,7 @@ export function useChoose() {
     }
   }
   function jump(id: string) {
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/course/index/index?id=${id}`
     });
   }

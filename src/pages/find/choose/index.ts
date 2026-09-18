@@ -1,4 +1,5 @@
 import type { DtoCourseVO } from "@/api/data-contracts";
+import { navigateToPage } from "@/utils/navigation";
 
 export function useChoose() {
   const FIRST_PAGE = 1;
@@ -10,7 +11,7 @@ export function useChoose() {
   const page = ref(FIRST_PAGE);
 
   function jump(id: string) {
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/course/index/index?id=${id}`
     });
   }

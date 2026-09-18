@@ -100,6 +100,7 @@ import { ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { http } from '@/config';
 import { formatTeacherNames } from '@/utils/teacher';
+import { navigateBackPage, switchTabPage } from '@/utils/navigation';
 
 interface TimelineLog {
   logId: string;
@@ -247,9 +248,9 @@ onLoad(() => {
 const goBack = () => {
   const pages = getCurrentPages();
   if (pages.length > 1) {
-    uni.navigateBack();
+    navigateBackPage();
   } else {
-    uni.switchTab({ url: '/pages/index/index' });
+    switchTabPage('/pages/proposal/list');
   }
 };
 </script>

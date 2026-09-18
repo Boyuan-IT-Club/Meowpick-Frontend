@@ -192,13 +192,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { onShow, onPageScroll } from '@dcloudio/uni-app';
 import { http } from '@/config';
 import { campusesData } from '@/data/mappingData';
 import SearchModal from '@/components/proposal-components/SearchModal.vue';
 import RejectModal from '@/components/proposal-components/RejectModal.vue';
 import { formatTeacherNames } from '@/utils/teacher';
+import { navigateToPage } from '@/utils/navigation';
 
 interface Proposal {
   id: string;
@@ -229,6 +230,8 @@ const noMore = ref(false);
 const isFilterMode = ref(false);
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 let preserveQueryOnNextShow = false;
+let listLoaded = false;
+let listNeedsRefresh = false;
 
 const statusOptions = [
   { label: '待审核', value: 'pending' },
@@ -564,12 +567,13 @@ const getStatusText = (status: string) => {
 
 const navigateFromProposalCard = (url: string) => {
   preserveQueryOnNextShow = true;
-  uni.navigateTo({
+  const started = navigateToPage({
     url,
     fail: () => {
       preserveQueryOnNextShow = false;
     }
   });
+  if (!started) preserveQueryOnNextShow = false;
 };
 
 const goToDetail = (item: Proposal) => {
@@ -588,13 +592,13 @@ const goToDetail = (item: Proposal) => {
 };
 
 const goToPropose = () => {
-  uni.navigateTo({
+  navigateToPage({
     url: "/pages/proposal/propose"
   });
 };
 
 const goToLog = () => {
-  uni.navigateTo({
+  navigateToPage({
     url: "/pages/proposal/log"
   });
 };
@@ -603,7 +607,7 @@ const handleApprove = (index: number) => {
   const proposal = proposals.value[index];
   if (!proposal) return;
 
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/proposal/propose?approveProposalId=${proposal.id}&data=${encodeURIComponent(JSON.stringify(proposal))}`
   });
 };
@@ -679,28 +683,52 @@ const handleWithdraw = async (index: number) => {
 };
 
 onShow(async () => {
+  uni.hideTabBar();
+
   // 从卡片详情返回时保留当前列表、搜索词、筛选条件和分页位置。
   if (preserveQueryOnNextShow) {
     preserveQueryOnNextShow = false;
     return;
   }
 
-  // 从其他入口重新进入提案列表时恢复默认查询状态。
-  if (searchTimer) {
-    clearTimeout(searchTimer);
-    searchTimer = null;
+  // Tab 页面会被小程序保留；没有数据变更时直接复用，避免切换时重复请求和白屏。
+  if (listLoaded && !listNeedsRefresh) return;
+
+  if (!listLoaded) {
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    searchKeyword.value = '';
+    isFilterMode.value = false;
+    showFilterModal.value = false;
+    showSearchModal.value = false;
+    currentField.value = '';
+    currentPage.value = FIRST_PAGE;
+    noMore.value = false;
+    await checkAdmin();
+    resetFilter();
   }
-  searchKeyword.value = '';
-  isFilterMode.value = false;
-  showFilterModal.value = false;
-  showSearchModal.value = false;
-  currentField.value = '';
-  proposals.value = [];
-  currentPage.value = FIRST_PAGE;
-  noMore.value = false;
-  await checkAdmin();
-  resetFilter();
-  await fetchDefaultProposals(FIRST_PAGE);
+
+  if (shouldUseSuggest()) {
+    await fetchSuggestedProposals(FIRST_PAGE);
+  } else {
+    await fetchProposals(FIRST_PAGE);
+  }
+  listLoaded = true;
+  listNeedsRefresh = false;
+});
+
+const markProposalListStale = () => {
+  listNeedsRefresh = true;
+};
+
+onMounted(() => {
+  uni.$on('proposalListShouldRefresh', markProposalListStale);
+});
+
+onUnmounted(() => {
+  uni.$off('proposalListShouldRefresh', markProposalListStale);
 });
 
 onPageScroll((e) => {

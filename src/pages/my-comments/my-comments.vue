@@ -154,13 +154,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from "vue";
+import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
 import { onShow, onPageScroll } from "@dcloudio/uni-app";
 import { http } from "@/config";
 import type { DtoCommentVO, DtoProposalVO } from "@/api/data-contracts";
 import MyCommentBox from "@/pages/my-comments/MyCommentBox.vue";
 import { formatTeacherNames } from "@/utils/teacher";
 import AppDialog from "@/components/app-dialog/AppDialog.vue";
+import { navigateToPage } from "@/utils/navigation";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -181,6 +182,9 @@ const deleteLoading = ref(false);
 const pendingDeleteIndex = ref(-1);
 const commentPageSize = 5;
 const proposalPageSize = 5;
+let userProfileLoaded = false;
+let commentsLoaded = false;
+let proposalsLoaded = false;
 const userInfo = ref({
   username: '加载中...',
   contribution: 0,
@@ -332,26 +336,31 @@ function isCourseFieldChanged(item: DtoProposalVO, field: 'name' | 'campuses' | 
 }
 
 function handleReEdit(item: DtoProposalVO) {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/proposal/propose?editProposalId=${item.id}`
   });
 }
 
 onShow(() => {
   uni.hideTabBar();
-  fetchUserProfile();
-  if (activeTab.value === 'comment') {
+  if (!userProfileLoaded) {
+    fetchUserProfile().then(() => {
+      userProfileLoaded = true;
+    });
+  }
+  if (activeTab.value === 'comment' && !commentsLoaded) {
     fetchComments(COMMENT_FIRST_PAGE);
-  } else if (activeTab.value === 'proposal') {
+  } else if (activeTab.value === 'proposal' && !proposalsLoaded) {
     fetchProposals(1, true);
   }
 });
 
 const switchTab = (tab: 'comment' | 'proposal') => {
+  if (activeTab.value === tab) return;
   activeTab.value = tab;
-  if (tab === 'comment') {
+  if (tab === 'comment' && !commentsLoaded) {
     fetchComments(COMMENT_FIRST_PAGE);
-  } else {
+  } else if (tab === 'proposal' && !proposalsLoaded) {
     fetchProposals(1, true);
   }
 };
@@ -361,18 +370,16 @@ function fetchComments(page: number) {
   commentLoading.value = true;
   loading.value = true;
 
-  if (page === COMMENT_FIRST_PAGE) {
-    commentList.value = [];
-    commentHasMore.value = true;
-  }
+  if (page === COMMENT_FIRST_PAGE) commentHasMore.value = true;
 
   http.CommentController.commentHistoryCreate({ page, pageSize: commentPageSize }).then((res) => {
     if (res.data?.code === 0) {
       const responseData = res.data.data || res.data;
       const comments = responseData?.comments || [];
-      comments.forEach((comment) => {
-        commentList.value.push(comment);
-      });
+      commentList.value = page === COMMENT_FIRST_PAGE
+        ? comments
+        : [...commentList.value, ...comments];
+      commentsLoaded = true;
       const total = responseData?.total;
       commentHasMore.value = typeof total === 'number' && total >= commentList.value.length
         ? commentList.value.length < total
@@ -392,21 +399,20 @@ function fetchProposals(page: number, forceRefresh = false) {
   proposalLoading.value = true;
   loading.value = true;
 
-  if (page === 1) {
-    proposalList.value = [];
-    proposalHasMore.value = true;
-  }
+  if (page === 1) proposalHasMore.value = true;
 
   http.ProposalController.proposalHistoryList({ page, pageSize: proposalPageSize }).then((res) => {
     if (res.data?.code === 0) {
       const responseData = res.data.data || res.data;
       const proposals = responseData?.proposals || [];
-      proposals.forEach((proposal) => {
-        proposalList.value.push({
+      const mappedProposals = proposals.map((proposal) => ({
           ...proposal,
           finalCourse: proposal.finalCourse || (proposal as any).final_course
-        });
-      });
+      }));
+      proposalList.value = page === 1
+        ? mappedProposals
+        : [...proposalList.value, ...mappedProposals];
+      proposalsLoaded = true;
       const total = responseData?.total;
       proposalHasMore.value = typeof total === 'number' && total >= proposalList.value.length
         ? proposalList.value.length < total
@@ -479,10 +485,22 @@ async function confirmDeleteProposal() {
 }
 
 function goToProposalDetail(item: DtoProposalVO) {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/proposal/detail?id=${item.id}&data=${encodeURIComponent(JSON.stringify(item))}`
   });
 }
+
+const markProposalHistoryStale = () => {
+  proposalsLoaded = false;
+};
+
+onMounted(() => {
+  uni.$on('proposalListShouldRefresh', markProposalHistoryStale);
+});
+
+onUnmounted(() => {
+  uni.$off('proposalListShouldRefresh', markProposalHistoryStale);
+});
 
 function handleBottom() {
   if (activeTab.value === 'comment') {

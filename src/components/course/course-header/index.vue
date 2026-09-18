@@ -77,6 +77,7 @@
 <script setup lang="ts">
 import type { DtoCourseVO } from "@/api/data-contracts";
 import { formatTeacherName, formatTeacherNames } from "@/utils/teacher";
+import { navigateToPage } from "@/utils/navigation";
 
 type Props = {
   data: DtoCourseVO;
@@ -114,7 +115,7 @@ const isChanged = (field: "category" | "department" | "teachers" | "campuses") =
 };
 
 const jump = (id: string) => {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/course/index/index?id=${id}`
   });
 };

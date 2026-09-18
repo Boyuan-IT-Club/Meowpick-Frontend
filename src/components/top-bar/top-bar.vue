@@ -25,6 +25,8 @@
 </template>
 
 <script setup lang="ts">
+import { switchTabPage } from "@/utils/navigation";
+
 defineProps<{
   selected: number;
 }>();
@@ -48,9 +50,7 @@ const tabBarList = [
 ];
 
 const switchTab = (page: string) => {
-  uni.switchTab({
-    url: page
-  });
+  switchTabPage(page);
 };
 </script>
 
@@ -78,7 +78,6 @@ const switchTab = (page: string) => {
       width: 100%;
       color: #ffffff;
       font-size: 4vw;
-      transition: all 1s ease-in-out;
       letter-spacing: 0.5vw;
     }
 

@@ -55,6 +55,7 @@
 import { useCourse } from "@/pages/course/index/index";
 import { Tags, TotalTags, InitTags } from "@/utils/tags";
 import { Ref } from "vue";
+import { navigateBackPage } from "@/utils/navigation";
 
 type Props = {};
 const props = defineProps<Props>();
@@ -67,15 +68,13 @@ const SelectedTags = ref<Tags[]>([]);
 const isClicked = ref(false);
 onLoad((options: any) => {
   course_id = options.id;
-});
-onShow(() => {
   fetch(course_id);
 });
 onMounted(() => {
   InitTags();
 });
 const goBack = () => {
-  uni.navigateBack({
+  navigateBackPage({
     delta: 1
   });
 };
@@ -130,7 +129,7 @@ const commit = async () => {
       tags: tags.value
     });
 
-    uni.navigateBack({ //提交成功后返回课程详情界面
+    navigateBackPage({ //提交成功后返回课程详情界面
       delta: 1
     });
   } catch (error) {

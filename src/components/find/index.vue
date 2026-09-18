@@ -55,6 +55,7 @@ import { useInput, useSuggest, SearchTypeMap } from "./index";
 import { ref, watch } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
+import { navigateToPage, switchTabPage } from "@/utils/navigation";
 
 const props = defineProps<{
   keyword: string;
@@ -108,9 +109,7 @@ onLoad((options: any) => {
 });
 
 const GoBack = () => {
-  uni.switchTab({
-    url: "/pages/home/home"
-  });
+  switchTabPage("/pages/home/home");
 };
 
 const bottom = () => {
@@ -120,11 +119,11 @@ const bottom = () => {
 const jump2List = (keyword: string, type: string) => {
   const encodedKeyword = encodeURIComponent(keyword);
   if (type === "teacher") {
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/find/choose/teacher?keyword=${encodedKeyword}`
     });
   } else {
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/find/choose/index?keyword=${encodedKeyword}&type=${type}`
     });
   }

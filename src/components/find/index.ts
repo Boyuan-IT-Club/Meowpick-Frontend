@@ -8,6 +8,7 @@ import type {
 import { ref, computed, shallowRef, watch, watchEffect } from "vue";
 import { http } from "@/config";
 import PubSub from "@/config/utils/pubsub";
+import { navigateToPage } from "@/utils/navigation";
 
 export const useInput = () => {
   const searchText = ref("");
@@ -68,7 +69,7 @@ export function useSuggest() {
 
   function jump(id: string) {
     // map[type.value].setData(item)
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/${type.value}/index/index?id=${id}`
     });
   }

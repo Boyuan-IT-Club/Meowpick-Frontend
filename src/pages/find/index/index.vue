@@ -50,18 +50,25 @@ import { http } from "@/config";
 import PubSub from "@/config/utils/pubsub";
 import find from "@/components/find/index.vue";
 import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
+import { navigateToPage } from "@/utils/navigation";
 
 const tokenStore = useTokenStore();
 const recentText = ref("");
 // const hot = ["思政类", "英语类", "体育类", "劳动与创造"];
 
 const recent = ref<DtoSearchHistoryVO[]>([]);
+const SEARCH_HISTORY_CACHE_MS = 30_000;
+let recentLoadedAt = 0;
+let recentLoaded = false;
 onShow(() => {
+  uni.hideTabBar();
+  if (recentLoaded && Date.now() - recentLoadedAt < SEARCH_HISTORY_CACHE_MS) return;
   http.SearchController.searchRecentList().then((res) => {
     const responseData = res.data.data || res.data;
     recent.value = responseData?.histories || res.data?.histories || [];
+    recentLoaded = true;
+    recentLoadedAt = Date.now();
   });
-  uni.hideTabBar();
 });
 
 onPageScroll((e) => {
@@ -69,7 +76,7 @@ onPageScroll((e) => {
 });
 
 function jump2search(keyword: string) {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/find/choose/index?keyword=${encodeURIComponent(keyword)}`
   });
 }

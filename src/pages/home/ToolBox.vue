@@ -25,6 +25,8 @@
 </template>
 
 <script setup lang="ts">
+import { navigateToPage } from "@/utils/navigation";
+
 const showPanel1 = ref(false);
 const showPanel2 = ref(false);
 const totalComment = ref(0);
@@ -42,7 +44,7 @@ onShow(() => {
 });
 
 const goToLetter = () => {
-  uni.navigateTo({
+  navigateToPage({
     url: "/pages/home/letter"
   });
   
@@ -52,7 +54,7 @@ const goToLetter = () => {
 };
 
 const goToUpdate = () => {
-  uni.navigateTo({
+  navigateToPage({
     url: "/pages/home/update-log"
   });
 };

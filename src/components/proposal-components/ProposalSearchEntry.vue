@@ -12,8 +12,10 @@
 </template>
 
 <script setup lang="ts">
+import { navigateToPage } from '@/utils/navigation';
+
 const goToPropose = () => {
-  uni.navigateTo({
+  navigateToPage({
     url: "/pages/proposal/propose"
   });
 };
