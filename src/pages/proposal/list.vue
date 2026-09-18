@@ -881,7 +881,7 @@ const handleLoadMore = () => {
 }
 
 .proposal-item {
-  @apply bg-white rounded p-4 my-3 shadow-md;
+  @apply bg-white p-4 my-3 shadow-md;
   border-radius: var(--app-component-radius, 5vw);
   display: flex;
   justify-content: space-between;
@@ -921,7 +921,7 @@ const handleLoadMore = () => {
     color: #666666;
     background-color: #f5f5f5;
     padding: 0.5vw 2vw;
-    border-radius: 2vw;
+    border-radius: var(--app-component-radius, 5vw);
   }
 
   &.changed-field .detail-item {
@@ -947,7 +947,7 @@ const handleLoadMore = () => {
 .admin-btn {
   width: 18vw;
   height: 7vw;
-  border-radius: 3.5vw;
+  border-radius: var(--app-component-radius, 5vw);
   font-size: 3vw;
   line-height: 7vw;
   text-align: center;
@@ -977,7 +977,7 @@ const handleLoadMore = () => {
 .status-tag {
   font-size: 2.8vw;
   padding: 1vw 3vw;
-  border-radius: 2vw;
+  border-radius: var(--app-component-radius, 5vw);
   
   &.pending {
     background-color: #fff7e6;
@@ -1169,7 +1169,7 @@ const handleLoadMore = () => {
   .tag-item {
     padding: 12rpx 24rpx;
     background: #f5f5f5;
-    border-radius: 32rpx;
+    border-radius: var(--app-component-radius, 5vw);
     font-size: 26rpx;
     color: #666;
     border: 1px solid transparent;

@@ -141,7 +141,7 @@ const jump2List = (keyword: string, type: string) => {
   z-index: 100;
   //border-image-source: linear-gradient(95.1deg, #e61e1e -3.97%, #ee9563 86.14%);
   //border-image-slice: 1;
-  border-radius: 6vw;
+  border-radius: var(--app-component-radius, 5vw);
   padding: 4vw;
   .go-back {
     width: 2.6vw;
@@ -177,7 +177,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-course {
         background-color: #ffe4d5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -186,7 +186,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-teacher {
         background-color: #fff6d5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -195,7 +195,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-department {
         background-color: #d5eeff;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -204,7 +204,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-category {
         background-color: #e5ffd5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;

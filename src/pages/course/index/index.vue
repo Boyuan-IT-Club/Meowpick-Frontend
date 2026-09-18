@@ -10,14 +10,16 @@
     <course-header
       :data="course.data"
       :teachers="teachers"
-      :contributor="contributor"
       class="information"
     />
     <view class="line" />
     <view class="comment-box">
       <view class="comment-title">
-        <image class="icon" src="@/images/comment-icon.png" />
-        <view class="title">课程吐槽</view>
+        <view class="title-left">
+          <image class="icon" src="@/images/comment-icon.png" />
+          <view class="title">课程吐槽</view>
+        </view>
+        <text class="contributor">贡献者：{{ contributor || '/' }}</text>
       </view>
 
       <CommentList :id="id" class="comment-item" />
@@ -128,7 +130,7 @@ const goBack = () => {
   width: 89vw;
   height: 0.3vw;
   background-color: #e9e9e9;
-  margin-top: 35vw;
+  margin-top: 40vw;
   margin-left: 5vw;
 }
 .comment-box {
@@ -137,17 +139,30 @@ const goBack = () => {
   flex-direction: column;
   .comment-title {
     display: flex;
-    flex-direction: row;
-    .icon {
-      width: 8vw;
-      height: 7vw;
-      margin-left: 32vw;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5vw;
+
+    .title-left {
+      display: flex;
+      align-items: center;
+
+      .icon {
+        width: 8vw;
+        height: 7vw;
+      }
+      .title {
+        font-size: 4.5vw;
+        margin-left: 3vw;
+        font-weight: bold;
+        letter-spacing: 0.3vw;
+      }
     }
-    .title {
-      font-size: 4.5vw;
-      margin-left: 3vw;
-      font-weight: bold;
-      letter-spacing: 0.3vw;
+
+    .contributor {
+      margin-right: 2vw;
+      color: #999;
+      font-size: 3.2vw;
     }
   }
 

@@ -1,7 +1,7 @@
 .index {
+  border-radius: var(--app-component-radius, 5vw);
   @apply
   bg-white p-1 my-2
-  rounded
   ;
 }
 

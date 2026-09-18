@@ -1,60 +1,5 @@
 <template>
   <top-bar :selected="1" />
-  <view class="my-toolbar">
-      <!-- 紧凑用户信息卡片 -->
-      <view class="profile-card">
-        <view class="profile-info">
-          <view class="profile-avatar">
-            <text class="avatar-placeholder">🐱</text>
-          </view>
-          <view class="profile-detail">
-            <text class="profile-name">{{ userInfo.username || '加载中...' }}</text>
-            <view class="profile-contribution">
-              <text class="contribution-label">贡献值</text>
-              <text class="contribution-value">{{ userInfo.contribution || 0 }}</text>
-              <text class="quota-label">今日可发布次数：</text>
-              <text class="quota-value">{{ availableDailyQuota }}</text>
-            </view>
-          </view>
-        </view>
-        <view
-          class="edit-nickname-btn"
-          :class="{ disabled: !userInfo.canEditUsername }"
-          @click="goToEditNickname"
-        >
-          <text class="edit-icon">✎</text>
-        </view>
-      </view>
-
-      <view class="tab-bar">
-        <view class="tab-container">
-          <view
-            class="tab-item"
-            :class="{ active: activeTab === 'comment' }"
-            @click="switchTab('comment')"
-          >
-            <image
-              class="tab-icon"
-              :src="activeTab === 'comment' ? commentWhiteIcon : commentBlackIcon"
-            />
-          </view>
-          <view
-            class="tab-item"
-            :class="{ active: activeTab === 'proposal' }"
-            @click="switchTab('proposal')"
-          >
-            <image
-              class="tab-icon"
-              :src="activeTab === 'proposal' ? proposalWhiteIcon : proposalBlackIcon"
-            />
-          </view>
-          <view class="tab-indicator-wrapper">
-            <view class="tab-indicator" :class="{ 'right': activeTab === 'proposal' }" />
-          </view>
-        </view>
-      </view>
-  </view>
-
   <scroll-view
     scroll-y
     class="content"
@@ -63,6 +8,38 @@
     @scrolltolower="handleBottom"
   >
     <view class="content-top-spacer" />
+    <view class="profile-section">
+      <view class="profile-card">
+        <view class="profile-main">
+          <view class="profile-info">
+            <view class="profile-avatar">
+              <image v-if="userInfo.avatar" class="avatar-image" :src="userInfo.avatar" mode="aspectFill" />
+              <text v-else class="avatar-placeholder">{{ avatarInitial }}</text>
+            </view>
+            <view class="profile-detail">
+              <text class="profile-name">{{ userInfo.username || '加载中...' }}</text>
+            </view>
+          </view>
+          <button
+            class="edit-profile-btn"
+            :class="{ disabled: !userInfo.canEditUsername }"
+            @click="goToEditNickname"
+          >编辑昵称</button>
+        </view>
+
+        <view class="profile-stats">
+          <view class="stat-item">
+            <text class="stat-value">{{ userInfo.contribution || 0 }}</text>
+            <text class="stat-label">贡献值</text>
+          </view>
+          <view class="stat-divider" />
+          <view class="stat-item">
+            <text class="stat-value">{{ availableDailyQuota }}</text>
+            <text class="stat-label">今日剩余提案</text>
+          </view>
+        </view>
+      </view>
+    </view>
     <view class="history-list">
         <template v-if="activeTab === 'comment'">
           <view v-for="item of commentList" :key="item.id" class="item">
@@ -128,6 +105,48 @@
     </view>
     <view class="content-bottom-spacer" />
   </scroll-view>
+
+  <view class="content-tabs">
+    <view
+      class="tab-item"
+      :class="{ active: activeTab === 'comment' }"
+      @click="switchTab('comment')"
+    >
+      <text class="tab-label">吐槽</text>
+    </view>
+    <view
+      class="tab-item"
+      :class="{ active: activeTab === 'proposal' }"
+      @click="switchTab('proposal')"
+    >
+      <text class="tab-label">提案</text>
+    </view>
+  </view>
+
+  <AppDialog
+    v-model:visible="nicknameDialogVisible"
+    v-model="nicknameDraft"
+    title="编辑昵称"
+    message="昵称将用于展示你的课程贡献，设置后 30 天内不能再次修改。"
+    placeholder="请输入不超过20个字符的昵称"
+    :max-length="20"
+    :show-input="true"
+    :loading="nicknameSaving"
+    :close-on-mask="!nicknameSaving"
+    confirm-text="保存昵称"
+    @confirm="saveNickname"
+  />
+
+  <AppDialog
+    v-model:visible="deleteDialogVisible"
+    title="删除这条提案？"
+    message="删除后无法恢复，请确认是否继续。"
+    :loading="deleteLoading"
+    :close-on-mask="!deleteLoading"
+    confirm-text="确认删除"
+    @confirm="confirmDeleteProposal"
+    @cancel="pendingDeleteIndex = -1"
+  />
 </template>
 
 <script setup lang="ts">
@@ -136,11 +155,8 @@ import { onShow, onPageScroll } from "@dcloudio/uni-app";
 import { http } from "@/config";
 import type { DtoCommentVO, DtoProposalVO } from "@/api/data-contracts";
 import MyCommentBox from "@/pages/my-comments/MyCommentBox.vue";
-import commentWhiteIcon from "@/images/comment_white.png";
-import commentBlackIcon from "@/images/comment_black.png";
-import proposalWhiteIcon from "@/images/add_white.png";
-import proposalBlackIcon from "@/images/add_black.png";
 import { formatTeacherNames } from "@/utils/teacher";
+import AppDialog from "@/components/app-dialog/AppDialog.vue";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -153,6 +169,12 @@ const proposalHasMore = ref(true);
 const commentLoading = ref(false);
 const proposalLoading = ref(false);
 const loading = ref(false);
+const nicknameDialogVisible = ref(false);
+const nicknameDraft = ref('');
+const nicknameSaving = ref(false);
+const deleteDialogVisible = ref(false);
+const deleteLoading = ref(false);
+const pendingDeleteIndex = ref(-1);
 const commentPageSize = 5;
 const proposalPageSize = 5;
 const userInfo = ref({
@@ -168,6 +190,12 @@ const availableDailyQuota = computed(() => Math.max(
   userInfo.value.dailyQuotaLimit - userInfo.value.dailyQuota,
   0
 ));
+
+const avatarInitial = computed(() => {
+  const username = String(userInfo.value.username || '').trim();
+  if (!username || username === '加载中...' || username === '默认用户') return '猫';
+  return Array.from(username)[0] || '猫';
+});
 
 async function fetchUserProfile() {
   try {
@@ -198,39 +226,39 @@ function goToEditNickname() {
     return;
   }
 
-  uni.showModal({
-    title: '编辑昵称',
-    content: '请输入不超过20个字符的昵称',
-    editable: true,
-    placeholderText: userInfo.value.username,
-    success: async (result: any) => {
-      if (!result.confirm) return;
-      const username = String(result.content || '').trim();
-      if (!username) {
-        uni.showToast({ title: '请输入昵称', icon: 'none' });
-        return;
-      }
-      if (username.length > 20) {
-        uni.showToast({ title: '昵称不能超过20个字符', icon: 'none' });
-        return;
-      }
+  nicknameDraft.value = userInfo.value.username === '默认用户' ? '' : userInfo.value.username;
+  nicknameDialogVisible.value = true;
+}
 
-      try {
-        const res = await http.UserController.userProfileUpdateCreate({ username });
-        if (res.data?.code === 0) {
-          const profile = res.data.data || res.data;
-          userInfo.value.username = profile?.username || username;
-          userInfo.value.canEditUsername = false;
-          uni.showToast({ title: '昵称已更新', icon: 'success' });
-        } else {
-          uni.showToast({ title: res.data?.msg || '昵称更新失败', icon: 'none' });
-        }
-      } catch (err) {
-        console.error('[API] 更新昵称失败:', err);
-        uni.showToast({ title: '昵称更新失败', icon: 'none' });
-      }
+async function saveNickname(value: string) {
+  const username = String(value || '').trim();
+  if (!username) {
+    uni.showToast({ title: '请输入昵称', icon: 'none' });
+    return;
+  }
+  if (Array.from(username).length > 20) {
+    uni.showToast({ title: '昵称不能超过20个字符', icon: 'none' });
+    return;
+  }
+
+  nicknameSaving.value = true;
+  try {
+    const res = await http.UserController.userProfileUpdateCreate({ username });
+    if (res.data?.code === 0) {
+      const profile = res.data.data || res.data;
+      userInfo.value.username = profile?.username || username;
+      userInfo.value.canEditUsername = false;
+      nicknameDialogVisible.value = false;
+      uni.showToast({ title: '昵称已更新', icon: 'success' });
+    } else {
+      uni.showToast({ title: res.data?.msg || '昵称更新失败', icon: 'none' });
     }
-  } as any);
+  } catch (err) {
+    console.error('[API] 更新昵称失败:', err);
+    uni.showToast({ title: '昵称更新失败', icon: 'none' });
+  } finally {
+    nicknameSaving.value = false;
+  }
 }
 
 function formatTime(dateStr?: string | Date): string {
@@ -412,27 +440,38 @@ function handleDelete(index: number) {
   const proposal = proposalList.value[index];
   if (!proposal?.id) return;
 
-  uni.showModal({
-    title: '确认删除',
-    content: '确定要删除该提案吗？删除后不可恢复。',
-    success: (res) => {
-      if (res.confirm) {
-        http.ProposalController.proposalDeleteCreate(proposal.id!, {
-          proposalId: proposal.id
-        }).then((res) => {
-          if (res.data?.code === 0) {
-            uni.showToast({ title: '已删除', icon: 'success' });
-            proposalList.value.splice(index, 1);
-          } else {
-            uni.showToast({ title: res.data?.msg || '删除失败', icon: 'none' });
-          }
-        }).catch((err) => {
-          console.error('[API] 删除提案失败:', err);
-          uni.showToast({ title: '删除失败', icon: 'none' });
-        });
-      }
+  pendingDeleteIndex.value = index;
+  deleteDialogVisible.value = true;
+}
+
+async function confirmDeleteProposal() {
+  const index = pendingDeleteIndex.value;
+  const proposal = proposalList.value[index];
+  if (!proposal?.id) {
+    deleteDialogVisible.value = false;
+    pendingDeleteIndex.value = -1;
+    return;
+  }
+
+  deleteLoading.value = true;
+  try {
+    const res = await http.ProposalController.proposalDeleteCreate(proposal.id, {
+      proposalId: proposal.id
+    });
+    if (res.data?.code === 0) {
+      proposalList.value.splice(index, 1);
+      deleteDialogVisible.value = false;
+      pendingDeleteIndex.value = -1;
+      uni.showToast({ title: '已删除', icon: 'success' });
+    } else {
+      uni.showToast({ title: res.data?.msg || '删除失败', icon: 'none' });
     }
-  });
+  } catch (err) {
+    console.error('[API] 删除提案失败:', err);
+    uni.showToast({ title: '删除失败', icon: 'none' });
+  } finally {
+    deleteLoading.value = false;
+  }
 }
 
 function goToProposalDetail(item: DtoProposalVO) {
@@ -481,197 +520,188 @@ onPageScroll((e) => {
 }
 
 .content-top-spacer {
-  height: 18vw;
+  height: 4vw;
+}
+
+.profile-section {
+  padding: 0 5vw;
 }
 
 .history-list {
+  margin-top: 4vw;
   padding: 0 5vw;
 }
 
 .content-bottom-spacer {
-  height: calc(26vw + env(safe-area-inset-bottom));
+  height: calc(21vw + env(safe-area-inset-bottom));
 }
 
 .profile-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1;
-  min-width: 0;
-  height: 13vw;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4vw;
   background: #ffffff;
-  border: 0.4vw solid #b70030;
-  border-radius: 7vw;
-  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.18);
-  padding: 1.2vw 2vw;
+  border: 1px solid #eeeeee;
+  border-radius: var(--app-component-radius, 5vw);
+  box-shadow: 0 1.5vw 4vw rgba(0, 0, 0, 0.08);
+
+  .profile-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
   .profile-info {
     display: flex;
     align-items: center;
+    min-width: 0;
 
     .profile-avatar {
-      width: 8.5vw;
-      height: 8.5vw;
+      width: 13vw;
+      height: 13vw;
       border-radius: 50%;
-      background: linear-gradient(135deg, #ffb3c6, #ff8fab);
+      overflow: hidden;
+      background: #b70030;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
 
+      .avatar-image {
+        width: 100%;
+        height: 100%;
+      }
+
       .avatar-placeholder {
-        font-size: 4.5vw;
+        color: #ffffff;
+        font-size: 5.5vw;
+        font-weight: 700;
       }
     }
 
     .profile-detail {
       min-width: 0;
-      margin-left: 2vw;
+      margin-left: 3vw;
       display: flex;
       flex-direction: column;
 
       .profile-name {
         display: block;
-        max-width: 28vw;
+        max-width: 42vw;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-size: 3.2vw;
-        font-weight: bold;
-        color: #333;
+        color: #222222;
+        font-size: 4.4vw;
+        font-weight: 700;
       }
 
-      .profile-contribution {
-        display: flex;
-        align-items: center;
-        margin-top: 0.3vw;
-
-        .contribution-label {
-          font-size: 2.5vw;
-          color: #999;
-
-          &::after {
-            content: "：";
-          }
-        }
-
-        .contribution-value {
-          font-size: 2.8vw;
-          font-weight: 600;
-          color: #b70030;
-        }
-
-        .quota-label {
-          margin-left: 1.5vw;
-          font-size: 2.5vw;
-          color: #999;
-        }
-
-        .quota-value {
-          font-size: 2.8vw;
-          font-weight: 600;
-          color: #b70030;
-        }
-      }
     }
   }
 
-  .edit-nickname-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 7vw;
-    height: 7vw;
-    margin-left: 1vw;
-    background: #fff0f6;
-    border-radius: 50%;
-    border: 1px solid #ffadd2;
+  .edit-profile-btn {
+    width: 22vw;
+    height: 8.5vw;
+    margin: 0;
+    padding: 0;
+    color: #333333;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: var(--app-component-radius, 5vw);
+    font-size: 3.2vw;
+    font-weight: 600;
+    line-height: 8.5vw;
 
-    .edit-icon {
-      font-size: 3.8vw;
-      color: #b70030;
+    &::after {
+      border: none;
     }
 
     &.disabled {
-      opacity: 0.5;
+      color: #aaaaaa;
+      background: #f7f7f7;
+    }
+  }
+
+  .profile-stats {
+    display: flex;
+    align-items: center;
+    margin-top: 3.5vw;
+    padding-top: 3vw;
+    border-top: 1px solid #f0f0f0;
+
+    .stat-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-value {
+      color: #222222;
+      font-size: 4.2vw;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      margin-top: 0.5vw;
+      color: #999999;
+      font-size: 2.8vw;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 7vw;
+      background: #eeeeee;
     }
   }
 }
 
-.my-toolbar {
+.content-tabs {
   position: fixed;
-  top: calc(20vw + 44px + 3vw);
-  left: 5vw;
-  right: 5vw;
+  left: 50%;
+  bottom: calc(4vw + env(safe-area-inset-bottom));
   z-index: 100;
   display: flex;
-  align-items: center;
-  gap: 2vw;
-  height: 13vw;
-  background: transparent;
-  pointer-events: none;
-
-  .profile-card,
-  .tab-bar {
-    pointer-events: auto;
-  }
-}
-
-.tab-bar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 25vw;
-  height: 13vw;
-  flex-shrink: 0;
-  background: transparent;
-}
-
-.tab-container {
-  display: flex;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background-color: #f5f5f5;
-  border-radius: 7vw;
-  padding: 1vw;
-  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.18);
+  width: 64vw;
+  height: 12vw;
+  padding: 0 3vw;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: var(--app-component-radius, 5vw);
+  box-shadow: 0 1vw 3vw rgba(0, 0, 0, 0.07);
+  transform: translateX(-50%);
 }
 
 .tab-item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 1;
-  padding: 0;
-  z-index: 2;
-  cursor: pointer;
-  position: relative;
+  color: #888888;
 
-  .tab-icon {
-    width: 4.8vw;
-    height: 4.8vw;
+  .tab-label {
+    font-size: 3.4vw;
+    font-weight: 500;
   }
-}
 
-.tab-indicator-wrapper {
-  position: absolute;
-  top: 1vw;
-  left: 1vw;
-  width: calc(50% - 1vw);
-  height: calc(100% - 2vw);
-  z-index: 1;
+  &.active {
+    color: #b70030;
 
-  .tab-indicator {
-    width: 100%;
-    height: 100%;
-    background-color: #b70030;
-    border-radius: 7vw;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    .tab-label {
+      font-weight: 700;
+    }
 
-    &.right {
-      transform: translateX(100%);
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 1vw;
+      left: 50%;
+      width: 8vw;
+      height: 0.8vw;
+      border-radius: var(--app-component-radius, 5vw);
+      background: #b70030;
+      transform: translateX(-50%);
     }
   }
 }
@@ -683,7 +713,7 @@ onPageScroll((e) => {
 .proposal-card {
   background-color: #ffffff;
   width: 87vw;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
   box-shadow: 1px 1px 5px 0px #0000001f;
   padding: 4vw;
   margin-top: 3vw;
@@ -707,7 +737,7 @@ onPageScroll((e) => {
     .status-tag {
       font-size: 2.8vw;
       padding: 0.5vw 2vw;
-      border-radius: 2vw;
+      border-radius: var(--app-component-radius, 5vw);
       margin-left: 2vw;
 
       &.pending {
@@ -755,7 +785,7 @@ onPageScroll((e) => {
         color: #666666;
         background-color: #f5f5f5;
         padding: 0.5vw 2vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
       }
     }
 
@@ -786,7 +816,7 @@ onPageScroll((e) => {
   .reject-reason {
     margin-top: 2vw;
     background: #fff1f0;
-    border-radius: 2vw;
+    border-radius: var(--app-component-radius, 5vw);
     padding: 2vw 3vw;
 
     .reject-label {
@@ -813,7 +843,7 @@ onPageScroll((e) => {
 
     .delete-area {
       padding: 1.5vw 3vw;
-      border-radius: 2vw;
+      border-radius: var(--app-component-radius, 5vw);
       background-color: #fff1f0;
 
       .delete-text {
@@ -824,7 +854,7 @@ onPageScroll((e) => {
 
     .edit-area {
       padding: 1.5vw 3vw;
-      border-radius: 2vw;
+      border-radius: var(--app-component-radius, 5vw);
       background-color: #f6ffed;
 
       .edit-area-text {

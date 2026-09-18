@@ -88,13 +88,13 @@ function handleScroll(e: any) {
     width: 89vw;
     height: auto;
     margin-top: 5vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     .search-result {
       background-color: #ffffff;
       width: 87vw;
       height: auto;
       margin-left: 1vw;
-      border-radius: 3vw;
+      border-radius: var(--app-component-radius, 5vw);
       box-shadow: 4px 4px 16px 0px #0000001f;
       padding: 1.5vw;
       .title {
@@ -144,7 +144,7 @@ function handleScroll(e: any) {
           display: flex;
           flex-direction: row;
           padding: 1.5vw;
-          border-radius: 4vw;
+          border-radius: var(--app-component-radius, 5vw);
           margin-left: 2vw;
           margin-bottom: 2vw;
           .emoji {

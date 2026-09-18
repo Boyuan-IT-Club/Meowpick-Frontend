@@ -51,7 +51,7 @@
         <view v-if="isChanged('campuses')" class="content final-value">{{ campusesText(finalCourse?.campuses) }}</view>
       </view>
     </view>
-    <view class="link">
+    <view v-if="statusType || linkTitle" class="link">
       <view class="title">
         <view class="title-left">
           <image src="@/images/link-icon.png" class="icon" />
@@ -59,7 +59,7 @@
             <text class="status-text">{{ statusText }}</text>
           </view>
           <text v-if="statusType && statusDate" class="status-date">{{ statusDate }}</text>
-          <text v-if="!statusType" class="tip">{{ linkTitle || '相关课程' }}</text>
+          <text v-if="!statusType" class="tip">{{ linkTitle }}</text>
         </view>
         <text class="contributor">贡献者：{{ contributor || '/' }}</text>
       </view>
@@ -319,7 +319,7 @@ const limitedList = (link: string[][] | null) => {
       .status-badge {
         margin-left: 4vw;
         padding: 0.5vw 2vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
 
         .status-text {
           font-size: 3.2vw;
@@ -356,7 +356,7 @@ const limitedList = (link: string[][] | null) => {
       .content {
         background-color: #e9e9e9;
         margin-top: 1vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
         padding: 1.5vw;
         font-size: 3.3vw;
         white-space: nowrap;

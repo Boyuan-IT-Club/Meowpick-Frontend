@@ -79,7 +79,7 @@ const goToUpdate = () => {
         font-size: 3vw;
         font-weight: bold;
         padding: 1vw 2vw;
-        border-radius: 3vw;
+        border-radius: var(--app-component-radius, 5vw);
         z-index: 10;
       }
     }

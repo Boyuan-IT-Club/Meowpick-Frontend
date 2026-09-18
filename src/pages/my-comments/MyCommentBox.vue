@@ -72,7 +72,7 @@ function format(timeStamp: string): string {
   width: 89vw;
   height: auto;
   margin-top: 5vw;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
   .comment-box {
     background-color: #ffffff;
     display: flex;
@@ -80,7 +80,7 @@ function format(timeStamp: string): string {
     width: 87vw;
     height: auto;
     margin-left: 1vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     box-shadow: 1px 1px 5px 0px #0000001f;
     .title {
       display: flex;
@@ -129,7 +129,7 @@ function format(timeStamp: string): string {
         display: flex;
         flex-direction: row;
         padding: 1vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
         margin-left: 2vw;
 
         .emoji {

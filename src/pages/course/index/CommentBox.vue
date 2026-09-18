@@ -57,7 +57,7 @@ function like() {
     height: auto;
     background-color: #ffffff;
     box-shadow: 1px 1px 5px 0px #0000001f;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     margin-left: 5vw;
     margin-top: 2.5vw;
     position: relative;
@@ -77,7 +77,7 @@ function like() {
           display: flex;
           flex-direction: row;
           padding: 1vw;
-          border-radius: 2vw;
+          border-radius: var(--app-component-radius, 5vw);
           margin-left: 2vw;
           .emoji {
             width: 6.4vw;
@@ -129,7 +129,7 @@ function like() {
     //width: 92vw;
     height: 100%;
     //margin-left: 6vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     position: absolute;
     z-index: 0;
     bottom: 0;

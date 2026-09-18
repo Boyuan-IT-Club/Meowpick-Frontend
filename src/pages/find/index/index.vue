@@ -128,7 +128,7 @@ function safeDecode(str?: string): string {
           margin-left: 3vw;
           margin-top: 3vw;
           padding: 2vw;
-          border-radius: 3vw;
+          border-radius: var(--app-component-radius, 5vw);
 
           .txt {
             color: #181818;
@@ -171,7 +171,7 @@ function safeDecode(str?: string): string {
           margin-left: 3vw;
           margin-top: 3vw;
           padding: 2vw;
-          border-radius: 3vw;
+          border-radius: var(--app-component-radius, 5vw);
           max-width: 30vw;
 
           .txt {

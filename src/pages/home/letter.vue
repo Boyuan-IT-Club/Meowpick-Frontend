@@ -83,7 +83,7 @@ const letters = [
       opacity: 0.8;
       display: flex;
       flex-direction: column;
-      border-radius: 1vw;
+      border-radius: var(--app-component-radius, 5vw);
       word-wrap: break-word; /* 允许长单词或URL地址换行 */
       overflow-wrap: break-word; /* 允许在单词内部换行以避免溢出 */
       .title {

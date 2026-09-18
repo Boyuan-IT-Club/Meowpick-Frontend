@@ -13,8 +13,9 @@
   ;
 
   .page-photo {
+    border-radius: var(--app-component-radius, 5vw);
     @apply
-    w-28 h-36 rounded-xl
+    w-28 h-36
     overflow-hidden
     ;
 
@@ -23,8 +24,9 @@
   }
 
   .course-time {
+    border-radius: var(--app-component-radius, 5vw);
     @apply
-    flex-1 rounded-xl overflow-hidden
+    flex-1 overflow-hidden
     ml-5
     ;
 

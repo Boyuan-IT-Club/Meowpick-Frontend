@@ -147,6 +147,21 @@
       @confirm="handleConfirmAddTeacher"
       @close="handleTeacherEditorClose"
     />
+
+    <AppDialog
+      v-model:visible="nicknameDialogVisible"
+      v-model="nicknameDraft"
+      title="请先设置昵称"
+      message="你选择了展示昵称。设置后，提案通过生成的课程会展示该昵称。"
+      placeholder="请输入不超过20个字符的昵称"
+      :max-length="20"
+      :show-input="true"
+      :loading="nicknameSaving"
+      :close-on-mask="!nicknameSaving"
+      confirm-text="保存并继续"
+      @confirm="saveNicknameForProposal"
+      @cancel="cancelNicknamePrompt"
+    />
   </view>
 </template>
 
@@ -158,6 +173,7 @@ import { campusesData } from '@/data/mappingData';
 import SearchModal from '@/components/proposal-components/SearchModal.vue';
 import TeacherListModal from '@/components/proposal-components/TeacherListModal.vue';
 import AddTeacherModal from '@/components/proposal-components/AddTeacherModal.vue';
+import AppDialog from '@/components/app-dialog/AppDialog.vue';
 
 interface Teacher {
   name: string;
@@ -247,6 +263,10 @@ const campusOptions = campusesData;
 const showSearchModal = ref(false);
 const showTeacherModal = ref(false);
 const showAddTeacherForm = ref(false);
+const nicknameDialogVisible = ref(false);
+const nicknameDraft = ref('');
+const nicknameSaving = ref(false);
+let nicknamePromptResolver: ((value: boolean) => void) | null = null;
 const editingTeacherIndex = ref(-1);
 const currentField = ref('');
 
@@ -454,47 +474,50 @@ const getProposalSubmitErrorMessage = (message: unknown, fallback: string) => {
     return text || fallback;
 };
 
+const finishNicknamePrompt = (result: boolean) => {
+    nicknameDialogVisible.value = false;
+    const resolver = nicknamePromptResolver;
+    nicknamePromptResolver = null;
+    resolver?.(result);
+};
+
+const cancelNicknamePrompt = () => {
+    if (!nicknameSaving.value) finishNicknamePrompt(false);
+};
+
+const saveNicknameForProposal = async (value: string) => {
+    const username = String(value || '').trim();
+    if (!username) {
+        uni.showToast({ title: '请输入昵称', icon: 'none' });
+        return;
+    }
+    if (Array.from(username).length > 20) {
+        uni.showToast({ title: '昵称不能超过20个字符', icon: 'none' });
+        return;
+    }
+
+    nicknameSaving.value = true;
+    try {
+        const res = await http.UserController.userProfileUpdateCreate({ username });
+        if (res.data?.code === 0) {
+            uni.showToast({ title: '昵称已保存', icon: 'success' });
+            finishNicknamePrompt(true);
+        } else {
+            uni.showToast({ title: res.data?.msg || '昵称保存失败', icon: 'none' });
+        }
+    } catch (err) {
+        console.error('[API] 保存昵称失败:', err);
+        uni.showToast({ title: '昵称保存失败', icon: 'none' });
+    } finally {
+        nicknameSaving.value = false;
+    }
+};
+
 const promptAndSaveNickname = () => new Promise<boolean>((resolve) => {
-    uni.showModal({
-        title: '请先设置昵称',
-        content: '你选择了展示昵称，但尚未编辑昵称，请输入昵称后再提交。',
-        editable: true,
-        placeholderText: '请输入不超过20个字符的昵称',
-        success: async (result: any) => {
-            if (!result.confirm) {
-                resolve(false);
-                return;
-            }
-
-            const username = String(result.content || '').trim();
-            if (!username) {
-                uni.showToast({ title: '请输入昵称', icon: 'none' });
-                resolve(false);
-                return;
-            }
-            if (username.length > 20) {
-                uni.showToast({ title: '昵称不能超过20个字符', icon: 'none' });
-                resolve(false);
-                return;
-            }
-
-            try {
-                const res = await http.UserController.userProfileUpdateCreate({ username });
-                if (res.data?.code === 0) {
-                    uni.showToast({ title: '昵称已保存', icon: 'success' });
-                    resolve(true);
-                } else {
-                    uni.showToast({ title: res.data?.msg || '昵称保存失败', icon: 'none' });
-                    resolve(false);
-                }
-            } catch (err) {
-                console.error('[API] 保存昵称失败:', err);
-                uni.showToast({ title: '昵称保存失败', icon: 'none' });
-                resolve(false);
-            }
-        },
-        fail: () => resolve(false)
-    } as any);
+    if (nicknamePromptResolver) nicknamePromptResolver(false);
+    nicknamePromptResolver = resolve;
+    nicknameDraft.value = '';
+    nicknameDialogVisible.value = true;
 });
 
 const ensureDisplayUsername = async (): Promise<boolean> => {
@@ -782,7 +805,7 @@ const submit = async () => {
 .tag-item {
     padding: 12rpx 30rpx;
     background: #F5F5F5;
-    border-radius: 30rpx;
+    border-radius: var(--app-component-radius, 5vw);
     font-size: 26rpx;
     color: #666;
     border: 1px solid transparent;

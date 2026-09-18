@@ -191,7 +191,7 @@ const commit = async () => {
     border-style: dashed; /* 设置边框样式为虚线 */
     border-color: #de3b3b; /* 设置边框颜色 */
     border-width: 2px; /* 设置边框宽度 */
-    border-radius: 4vw;
+    border-radius: var(--app-component-radius, 5vw);
     width: 89.33vw;
     height: auto;
     margin-left: 5vw;
@@ -220,7 +220,7 @@ const commit = async () => {
         display: flex;
         flex-direction: row;
         padding: 1vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
         width: 18vw;
         margin-left: 2vw;
         margin-top: 2vw;
@@ -263,7 +263,7 @@ const commit = async () => {
     border: 0.5vw solid;
     border-color: #de3b3b; /* 设置边框颜色 */
     border-width: 2px; /* 设置边框宽度 */
-    border-radius: 4vw;
+    border-radius: var(--app-component-radius, 5vw);
     width: 89.33vw;
     height: 35vw;
     margin-left: 5vw;
@@ -286,7 +286,7 @@ const commit = async () => {
   box-shadow: 4px 4px 16px 0px #00000026;
   width: 42.1vw;
   height: 12.26vw;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
   display: flex;
   justify-content: center;
   align-items: center;

@@ -311,7 +311,7 @@ export default defineComponent({
 .selected-hint {
   margin: 20rpx 0;
   padding: 20rpx 24rpx;
-  border-radius: 16rpx;
+  border-radius: var(--app-component-radius, 5vw);
   background: #fff0f6;
   color: #b70030;
   font-size: 26rpx;
@@ -322,7 +322,7 @@ export default defineComponent({
 .title-options { display: flex; flex-wrap: wrap; gap: 20rpx; }
 .title-option {
   padding: 14rpx 26rpx;
-  border-radius: 30rpx;
+  border-radius: var(--app-component-radius, 5vw);
   background: #f5f5f5;
   color: #666;
   font-size: 26rpx;

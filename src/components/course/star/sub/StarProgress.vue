@@ -26,6 +26,6 @@ const spanStyle = computed(() => ({
   width: 150px;
   height: 8px;
   background: rgba(233, 233, 235, 0.33);
-  border-radius: 2px;
+  border-radius: var(--app-component-radius, 5vw);
 }
 </style>

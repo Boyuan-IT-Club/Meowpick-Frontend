@@ -416,7 +416,7 @@ const goBack = () => {
 .action-badge {
   font-size: 10px;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--app-component-radius, 5vw);
   font-weight: 500;
   white-space: nowrap;
 
@@ -440,7 +440,7 @@ const goBack = () => {
 
 .log-info {
   background: #fafafa;
-  border-radius: 6px;
+  border-radius: var(--app-component-radius, 5vw);
   padding: 8px;
 
   .info-row {
@@ -498,7 +498,7 @@ const goBack = () => {
   padding: 4px 8px;
   background: rgba(183, 0, 48, 0.05);
   color: #b70030;
-  border-radius: 4px;
+  border-radius: var(--app-component-radius, 5vw);
 }
 
 .detail-row {
@@ -522,7 +522,7 @@ const goBack = () => {
 .reason-box {
   background: #fcfcfc;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: var(--app-component-radius, 5vw);
   margin-top: 4px;
   border: 1px solid #f2f2f2;
 

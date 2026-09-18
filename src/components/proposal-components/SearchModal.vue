@@ -313,7 +313,7 @@ export default defineComponent({
       color: #999;
       background: #f5f5f5;
       padding: 4rpx 12rpx;
-      border-radius: 8rpx;
+      border-radius: var(--app-component-radius, 5vw);
     }
   }
 

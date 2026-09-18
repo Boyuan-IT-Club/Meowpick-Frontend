@@ -80,7 +80,7 @@ function formatTime(timeStamp?: string): string {
   width: 89vw;
   height: auto;
   margin-top: 5vw;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
 
   .proposal-box {
     background-color: #ffffff;
@@ -89,7 +89,7 @@ function formatTime(timeStamp?: string): string {
     width: 87vw;
     height: auto;
     margin-left: 1vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     box-shadow: 1px 1px 5px 0px #0000001f;
 
     .title {
@@ -109,7 +109,7 @@ function formatTime(timeStamp?: string): string {
         margin-top: 4vw;
         font-size: 2.8vw;
         padding: 0.5vw 2vw;
-        border-radius: 2vw;
+        border-radius: var(--app-component-radius, 5vw);
 
         &.pending {
           background-color: #fff7e6;
