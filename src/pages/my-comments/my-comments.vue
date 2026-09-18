@@ -20,11 +20,13 @@
               <text class="profile-name">{{ userInfo.username || '加载中...' }}</text>
             </view>
           </view>
-          <button
+          <view
             class="edit-profile-btn"
             :class="{ disabled: !userInfo.canEditUsername }"
-            @click="goToEditNickname"
-          >编辑昵称</button>
+            @tap.stop="goToEditNickname"
+          >
+            <text>编辑昵称</text>
+          </view>
         </view>
 
         <view class="profile-stats">
@@ -124,7 +126,8 @@
   </view>
 
   <AppDialog
-    v-model:visible="nicknameDialogVisible"
+    v-if="nicknameDialogVisible"
+    :visible="true"
     v-model="nicknameDraft"
     title="编辑昵称"
     message="昵称将用于展示你的课程贡献，设置后 30 天内不能再次修改。"
@@ -134,6 +137,7 @@
     :loading="nicknameSaving"
     :close-on-mask="!nicknameSaving"
     confirm-text="保存昵称"
+    @update:visible="nicknameDialogVisible = $event"
     @confirm="saveNickname"
   />
 
@@ -602,19 +606,16 @@ onPageScroll((e) => {
   .edit-profile-btn {
     width: 22vw;
     height: 8.5vw;
-    margin: 0;
-    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     color: #333333;
     background: #ffffff;
     border: 1px solid #dddddd;
     border-radius: var(--app-component-radius, 5vw);
     font-size: 3.2vw;
     font-weight: 600;
-    line-height: 8.5vw;
-
-    &::after {
-      border: none;
-    }
 
     &.disabled {
       color: #aaaaaa;

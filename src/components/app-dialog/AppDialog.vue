@@ -2,6 +2,7 @@
   <view
     v-if="visible"
     class="app-dialog-mask"
+    :class="{ 'has-input': showInput }"
     @click="handleMaskClick"
     @touchmove.stop.prevent
   >
@@ -18,6 +19,8 @@
           :placeholder="placeholder"
           :maxlength="maxLength"
           :focus="visible"
+          :adjust-position="true"
+          :cursor-spacing="24"
           @input="handleInput"
           @confirm="handleConfirm"
         />
@@ -91,12 +94,18 @@ const handleMaskClick = () => {
 <style scoped lang="scss">
 .app-dialog-mask {
   position: fixed;
-  inset: 0;
-  z-index: 3000;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100vw;
+  height: 100vh;
   padding: 8vw;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(2px);
 }
@@ -107,6 +116,10 @@ const handleMaskClick = () => {
   background: #ffffff;
   border-radius: var(--app-component-radius, 5vw);
   box-shadow: 0 3vw 10vw rgba(0, 0, 0, 0.18);
+}
+
+.app-dialog-mask.has-input .app-dialog {
+  transform: translateY(-7vh);
 }
 
 .dialog-handle {
