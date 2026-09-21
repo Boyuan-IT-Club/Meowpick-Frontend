@@ -200,6 +200,7 @@ import SearchModal from '@/components/proposal-components/SearchModal.vue';
 import RejectModal from '@/components/proposal-components/RejectModal.vue';
 import { formatTeacherNames } from '@/utils/teacher';
 import { navigateToPage } from '@/utils/navigation';
+import { getProposalErrorMessage } from '@/utils/proposalError';
 
 interface Proposal {
   id: string;
@@ -637,11 +638,11 @@ const handleRejectConfirm = async (reason: string) => {
         fetchProposals(currentPage.value);
       }
     } else {
-      uni.showToast({ title: res.data?.message || '拒绝失败', icon: 'none' });
+      uni.showToast({ title: getProposalErrorMessage(res.data, 'reject'), icon: 'none' });
     }
   } catch (err) {
     console.error('[API] 拒绝提案失败:', err);
-    uni.showToast({ title: '拒绝失败', icon: 'none' });
+    uni.showToast({ title: getProposalErrorMessage(err, 'reject'), icon: 'none' });
   } finally {
     rejectTargetId.value = '';
   }
@@ -674,11 +675,11 @@ const handleWithdraw = async (index: number) => {
         fetchProposals(currentPage.value);
       }
     } else {
-      uni.showToast({ title: res.data?.message || '撤回失败', icon: 'none' });
+      uni.showToast({ title: getProposalErrorMessage(res.data, 'revoke'), icon: 'none' });
     }
   } catch (err) {
     console.error('[API] 撤回提议失败:', err);
-    uni.showToast({ title: '撤回失败', icon: 'none' });
+    uni.showToast({ title: getProposalErrorMessage(err, 'revoke'), icon: 'none' });
   }
 };
 

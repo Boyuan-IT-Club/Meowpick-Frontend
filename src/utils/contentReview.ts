@@ -75,7 +75,8 @@ export function getContentReviewError(
     return '内容审核请求过于频繁，请稍后再试';
   }
 
-  return String(response.msg || '').trim() || fallback;
+  // 未识别的后端错误使用前端文案，避免把服务端异常或字段信息直接展示给用户。
+  return fallback;
 }
 
 export function hasControlCharacters(value: string): boolean {

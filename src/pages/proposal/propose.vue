@@ -176,6 +176,7 @@ import AddTeacherModal from '@/components/proposal-components/AddTeacherModal.vu
 import AppDialog from '@/components/app-dialog/AppDialog.vue';
 import { navigateBackPage } from '@/utils/navigation';
 import { getContentReviewError, hasControlCharacters } from '@/utils/contentReview';
+import { getProposalErrorMessage } from '@/utils/proposalError';
 
 interface Teacher {
   name: string;
@@ -454,26 +455,12 @@ const fetchProposalForForm = async (id: string) => {
                 }
             }
         } else {
-            uni.showToast({ title: res.data?.msg || '获取提案信息失败', icon: 'none' });
+            uni.showToast({ title: getProposalErrorMessage(res.data, 'detail'), icon: 'none' });
         }
     } catch (err) {
         console.error('[API] 获取提案详情失败:', err);
         uni.showToast({ title: '获取提案信息失败', icon: 'none' });
     }
-};
-
-const getProposalSubmitErrorMessage = (message: unknown, fallback: string) => {
-    const text = String(message || '').trim();
-    const normalized = text.toLowerCase();
-    const isDailyLimitError = /(daily|today|quota|limit|maximum|too many|exceed|max)/.test(normalized)
-        && /(proposal|submit|create|quota|limit)/.test(normalized);
-    if (isDailyLimitError) {
-        return '今日提案提交次数已达上限，请明天再试';
-    }
-    if (normalized === 'network error') {
-        return '网络错误，请检查网络连接';
-    }
-    return text || fallback;
 };
 
 const finishNicknamePrompt = (result: boolean) => {
@@ -531,7 +518,7 @@ const ensureDisplayUsername = async (): Promise<boolean> => {
     try {
         const res = await http.UserController.userProfileList();
         if (res.data?.code !== 0) {
-            uni.showToast({ title: res.data?.msg || '获取用户昵称失败', icon: 'none' });
+            uni.showToast({ title: '获取用户昵称失败，请稍后重试', icon: 'none' });
             return false;
         }
 
@@ -565,9 +552,19 @@ onLoad((options: any) => {
 
 const submit = async () => {
     if (!formData.courseName.trim()) return uni.showToast({ title: '请输入课程名称', icon: 'none' });
-    if (!formData.department) return uni.showToast({ title: '请选择开课院系', icon: 'none' });
+    if (!formData.department.trim()) return uni.showToast({ title: '请选择开课院系', icon: 'none' });
+    if (!formData.category.trim()) return uni.showToast({ title: '请选择课程类别', icon: 'none' });
     if (formData.teachers.length === 0) return uni.showToast({ title: '请添加授课教师', icon: 'none' });
+    if (formData.teachers.some(teacher => !teacher.name.trim())) {
+        return uni.showToast({ title: '教师信息填写不完整，请检查后重试', icon: 'none' });
+    }
     if (formData.campuses.length === 0) return uni.showToast({ title: '请选择开课校区', icon: 'none' });
+    if (formData.campuses.some(campus => !campusOptions.includes(campus))) {
+        return uni.showToast({ title: '所选校区不可用，请重新选择', icon: 'none' });
+    }
+    if (!isApproveMode.value && formData.showUsername === null) {
+        return uni.showToast({ title: '请选择是否展示昵称', icon: 'none' });
+    }
 
     submitting.value = true;
 
@@ -610,7 +607,7 @@ const submit = async () => {
                 uni.$emit('proposalListShouldRefresh');
                 setTimeout(() => navigateBackPage(), 1500);
             } else {
-                uni.showToast({ title: getProposalSubmitErrorMessage(res.data?.msg, '操作失败'), icon: 'none' });
+                uni.showToast({ title: getProposalErrorMessage(res.data, 'approve'), icon: 'none' });
             }
         } else {
             const requestBody = {
@@ -643,18 +640,15 @@ const submit = async () => {
                 setTimeout(() => navigateBackPage(), 1500);
             } else {
                 uni.showToast({
-                    title: getProposalSubmitErrorMessage(
-                        res.data?.msg,
-                        isResubmitting ? '重新提交失败' : '提交失败'
-                    ),
+                    title: getProposalErrorMessage(res.data, isResubmitting ? 'resubmit' : 'create'),
                     icon: 'none'
                 });
             }
         }
     } catch (error: any) {
         console.error('[API] 提案提交请求失败:', error.message || error);
-        const responseMessage = error?.response?.data?.msg || error?.response?.data?.message || error?.message;
-        uni.showToast({ title: getProposalSubmitErrorMessage(responseMessage, '网络错误，请检查网络连接'), icon: 'none' });
+        const operation = isApproveMode.value ? 'approve' : editProposalId.value ? 'resubmit' : 'create';
+        uni.showToast({ title: getProposalErrorMessage(error, operation), icon: 'none' });
     } finally {
         submitting.value = false;
     }

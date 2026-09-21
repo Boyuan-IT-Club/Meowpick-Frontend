@@ -163,6 +163,7 @@ import { formatTeacherNames } from "@/utils/teacher";
 import AppDialog from "@/components/app-dialog/AppDialog.vue";
 import { navigateToPage } from "@/utils/navigation";
 import { getContentReviewError, hasControlCharacters } from "@/utils/contentReview";
+import { getProposalErrorMessage } from "@/utils/proposalError";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -210,7 +211,7 @@ async function fetchUserProfile() {
   try {
     const res = await http.UserController.userProfileList();
     if (res.data?.code !== 0) {
-      uni.showToast({ title: res.data?.msg || '用户信息异常', icon: 'none' });
+      uni.showToast({ title: '获取用户信息失败，请稍后重试', icon: 'none' });
       return;
     }
 
@@ -480,11 +481,11 @@ async function confirmDeleteProposal() {
       pendingDeleteIndex.value = -1;
       uni.showToast({ title: '已删除', icon: 'success' });
     } else {
-      uni.showToast({ title: res.data?.msg || '删除失败', icon: 'none' });
+      uni.showToast({ title: getProposalErrorMessage(res.data, 'delete'), icon: 'none' });
     }
   } catch (err) {
     console.error('[API] 删除提案失败:', err);
-    uni.showToast({ title: '删除失败', icon: 'none' });
+    uni.showToast({ title: getProposalErrorMessage(err, 'delete'), icon: 'none' });
   } finally {
     deleteLoading.value = false;
   }
