@@ -6,7 +6,7 @@
         :key="item.id"
         class="tab-bar-item"
         :class="{ currentTar: selected === item.id }"
-        @click="switchTab(item.pagePath)"
+        @tap="switchTab(item.pagePath)"
       >
         <view
           class="tab-text"

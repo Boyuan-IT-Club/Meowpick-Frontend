@@ -22,11 +22,11 @@ import ToolBox from "@/pages/home/ToolBox.vue";
 import Logo from "@/images/logo.png";
 import DebugPanel from "@/components/DebugPanel.vue";
 import TopBar from "@/components/top-bar/top-bar.vue";
-import { onShow, onPageScroll } from "@dcloudio/uni-app";
+import { onLoad, onPageScroll } from "@dcloudio/uni-app";
 import { navigateToPage } from "@/utils/navigation";
 
-onShow(() => {
-    uni.hideTabBar();
+onLoad(() => {
+    uni.hideTabBar({ animation: false });
 });
 
 onPageScroll((e) => {

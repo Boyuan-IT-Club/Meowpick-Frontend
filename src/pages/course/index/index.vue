@@ -22,7 +22,7 @@
         <text class="contributor">贡献者：{{ contributor || '/' }}</text>
       </view>
 
-      <CommentList :id="id" class="comment-item" />
+      <CommentList :id="id" :refresh-key="commentsRefreshKey" class="comment-item" />
     </view>
     <view class="comment-button">
       <image
@@ -39,15 +39,21 @@ import { useCourse } from "./index";
 import CommentList from "@/pages/course/index/CommentList.vue";
 import CourseHeader from "@/components/course/course-header/index.vue";
 import Layout from "@/components/layout/index.vue";
-import { onLoad } from "@dcloudio/uni-app";
+import { onLoad, onShow } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
 import { navigateBackPage, navigateToPage } from "@/utils/navigation";
 
 let course_id = "";
+const commentsRefreshKey = ref(0);
 const { fetch, id, course, teachers, trends, contributor } = useCourse();
 onLoad((options: any) => {
   course_id = options.id;
+});
+
+onShow(() => {
+  if (!course_id) return;
   fetch(course_id);
+  commentsRefreshKey.value++;
 });
 
 function handleBottom() {

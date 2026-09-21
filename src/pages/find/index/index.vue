@@ -55,17 +55,13 @@ const recentText = ref("");
 // const hot = ["思政类", "英语类", "体育类", "劳动与创造"];
 
 const recent = ref<DtoSearchHistoryVO[]>([]);
-const SEARCH_HISTORY_CACHE_MS = 30_000;
-let recentLoadedAt = 0;
-let recentLoaded = false;
+let recentRequestVersion = 0;
 onShow(() => {
-  uni.hideTabBar();
-  if (recentLoaded && Date.now() - recentLoadedAt < SEARCH_HISTORY_CACHE_MS) return;
+  const requestVersion = ++recentRequestVersion;
   http.SearchController.searchRecentList().then((res) => {
+    if (requestVersion !== recentRequestVersion) return;
     const responseData = res.data.data || res.data;
     recent.value = responseData?.histories || res.data?.histories || [];
-    recentLoaded = true;
-    recentLoadedAt = Date.now();
   });
 });
 

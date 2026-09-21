@@ -12,8 +12,16 @@ import CommentBox from "@/pages/course/index/CommentBox.vue";
 
 const props = defineProps<{
   id: string;
+  refreshKey?: number;
 }>();
 const { list, like, next, fetch, page } = useCourseComment(props);
+
+watch(() => props.refreshKey, (current, previous) => {
+  if (current === previous || !props.id) return;
+  page.value = 1;
+  fetch(props.id, 1);
+});
+
 const commentNextToken = PubSub.subscribe("comment-next", () => {
   next();
 });

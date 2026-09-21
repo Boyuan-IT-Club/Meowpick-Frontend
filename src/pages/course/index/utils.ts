@@ -21,13 +21,17 @@ export function useCourseComment(p: Props) {
       http.CommentController.commentQueryList({ courseId: id, page, pageSize }).then((res) => {
         const responseData = res.data.data || res.data;
         const comments = responseData?.comments || [];
+        const nextList: { [key: string]: CommentVO } = page === FIRST_PAGE
+          ? {}
+          : { ...list.value };
         comments.forEach((comment) => {
-          list.value[comment.id!] = {
+          nextList[comment.id!] = {
             ...comment,
             like: comment.like ?? false,
             likeCnt: comment.likeCnt ?? 0
           };
         });
+        list.value = nextList;
         const total = responseData?.total;
         query = typeof total === "number" && total >= Object.values(list.value).length
           ? Object.values(list.value).length < total

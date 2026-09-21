@@ -29,7 +29,7 @@
   >
     <view class="content-top-spacer" />
 
-    <div class="loading-state" v-if="loading && proposals.length === 0">
+    <div class="loading-state" v-if="loading && !listReady && proposals.length === 0">
       <div class="loading-spinner"></div>
       <text class="loading-text">加载中...</text>
     </div>
@@ -92,7 +92,7 @@
       <text class="loading-more-text">加载中...</text>
     </div>
 
-    <div class="empty-state" v-if="!loading && proposals.length === 0">
+    <div class="empty-state" v-if="listReady && !loading && proposals.length === 0">
       <text>暂无提案，快来发起第一个吧～</text>
       <button class="empty-btn" @click="goToPropose">发起提案</button>
     </div>
@@ -192,8 +192,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { onShow, onPageScroll } from '@dcloudio/uni-app';
+import { computed, ref } from 'vue';
+import { onHide, onLoad, onShow, onPageScroll } from '@dcloudio/uni-app';
 import { http } from '@/config';
 import { campusesData } from '@/data/mappingData';
 import SearchModal from '@/components/proposal-components/SearchModal.vue';
@@ -218,6 +218,7 @@ interface Proposal {
 const isAdmin = ref(false);
 const proposals = ref<Proposal[]>([]);
 const loading = ref(false);
+const listReady = ref(false);
 const searchKeyword = ref('');
 const showFilterModal = ref(false);
 const showSearchModal = ref(false);
@@ -230,9 +231,7 @@ const pageSize = 10;
 const noMore = ref(false);
 const isFilterMode = ref(false);
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
-let preserveQueryOnNextShow = false;
-let listLoaded = false;
-let listNeedsRefresh = false;
+let showRefreshRunning = false;
 
 const statusOptions = [
   { label: '待审核', value: 'pending' },
@@ -369,14 +368,18 @@ const mapVisibleProposals = (items: any[]): Proposal[] => items
   .map(mapProposalItem)
   .filter(item => isAdmin.value || item.status === 'approved');
 
-const fetchProposals = async (page: number = FIRST_PAGE) => {
+const fetchProposals = async (
+  page: number = FIRST_PAGE,
+  preserveExisting = false,
+  requestPageSize = pageSize
+) => {
   if (loading.value) return;
   loading.value = true;
 
   try {
     const res = await http.ProposalController.proposalListList({
       page,
-      pageSize
+      pageSize: requestPageSize
     });
 
     if (res.data?.code === 0) {
@@ -392,27 +395,38 @@ const fetchProposals = async (page: number = FIRST_PAGE) => {
       const hasValidTotal = typeof total === 'number' && total >= proposals.value.length;
       noMore.value = isAdmin.value && hasValidTotal
         ? proposals.value.length >= total
-        : list.length < pageSize;
-      currentPage.value = page;
+        : list.length < requestPageSize;
+      currentPage.value = preserveExisting
+        ? Math.max(FIRST_PAGE, Math.ceil(requestPageSize / pageSize))
+        : page;
     } else if (res.data?.code === 108000001) {
-      proposals.value = [];
-      noMore.value = true;
+      if (!listReady.value) {
+        proposals.value = [];
+        noMore.value = true;
+      }
     } else {
-      proposals.value = [];
-      noMore.value = true;
+      if (!listReady.value) {
+        proposals.value = [];
+        noMore.value = true;
+      }
     }
   } catch (err) {
     console.error('[API] 获取提案列表失败:', err);
-    if (page === FIRST_PAGE) {
+    if (page === FIRST_PAGE && !listReady.value) {
       proposals.value = [];
       noMore.value = true;
     }
   } finally {
     loading.value = false;
+    if (page === FIRST_PAGE) listReady.value = true;
   }
 };
 
-const fetchSuggestedProposals = async (page: number = FIRST_PAGE) => {
+const fetchSuggestedProposals = async (
+  page: number = FIRST_PAGE,
+  preserveExisting = false,
+  requestPageSize = pageSize
+) => {
   if (loading.value) return;
   loading.value = true;
 
@@ -429,7 +443,7 @@ const fetchSuggestedProposals = async (page: number = FIRST_PAGE) => {
       status: isAdmin.value ? filterForm.value.status : ['approved'],
       campus: filterForm.value.campus,
       page,
-      pageSize
+      pageSize: requestPageSize
     };
     const keyword = searchKeyword.value.trim();
     const department = filterForm.value.department.trim();
@@ -453,20 +467,25 @@ const fetchSuggestedProposals = async (page: number = FIRST_PAGE) => {
       const hasValidTotal = typeof total === 'number' && total >= proposals.value.length;
       noMore.value = hasValidTotal
         ? proposals.value.length >= total
-        : list.length < pageSize;
-      currentPage.value = page;
+        : list.length < requestPageSize;
+      currentPage.value = preserveExisting
+        ? Math.max(FIRST_PAGE, Math.ceil(requestPageSize / pageSize))
+        : page;
     } else {
-      proposals.value = [];
-      noMore.value = true;
+      if (!listReady.value) {
+        proposals.value = [];
+        noMore.value = true;
+      }
     }
   } catch (err) {
     console.error('[API] 搜索或筛选提案失败:', err);
-    if (page === FIRST_PAGE) {
+    if (page === FIRST_PAGE && !listReady.value) {
       proposals.value = [];
       noMore.value = true;
     }
   } finally {
     loading.value = false;
+    if (page === FIRST_PAGE) listReady.value = true;
   }
 };
 
@@ -567,14 +586,7 @@ const getStatusText = (status: string) => {
 };
 
 const navigateFromProposalCard = (url: string) => {
-  preserveQueryOnNextShow = true;
-  const started = navigateToPage({
-    url,
-    fail: () => {
-      preserveQueryOnNextShow = false;
-    }
-  });
-  if (!started) preserveQueryOnNextShow = false;
+  navigateToPage({ url });
 };
 
 const goToDetail = (item: Proposal) => {
@@ -683,53 +695,37 @@ const handleWithdraw = async (index: number) => {
   }
 };
 
+onLoad(() => {
+  uni.hideTabBar({ animation: false });
+});
+
 onShow(async () => {
-  uni.hideTabBar();
-
-  // 从卡片详情返回时保留当前列表、搜索词、筛选条件和分页位置。
-  if (preserveQueryOnNextShow) {
-    preserveQueryOnNextShow = false;
-    return;
-  }
-
-  // Tab 页面会被小程序保留；没有数据变更时直接复用，避免切换时重复请求和白屏。
-  if (listLoaded && !listNeedsRefresh) return;
-
-  if (!listLoaded) {
-    if (searchTimer) {
-      clearTimeout(searchTimer);
-      searchTimer = null;
-    }
-    searchKeyword.value = '';
-    isFilterMode.value = false;
-    showFilterModal.value = false;
-    showSearchModal.value = false;
-    currentField.value = '';
-    currentPage.value = FIRST_PAGE;
-    noMore.value = false;
+  if (showRefreshRunning) return;
+  showRefreshRunning = true;
+  try {
+    const wasReady = listReady.value;
+    const previousAdmin = isAdmin.value;
     await checkAdmin();
-    resetFilter();
+    if (!wasReady || previousAdmin !== isAdmin.value) {
+      resetFilter();
+      isFilterMode.value = false;
+    }
+    const refreshPageSize = Math.min(pageSize * Math.max(currentPage.value, FIRST_PAGE), 100);
+    if (shouldUseSuggest()) {
+      await fetchSuggestedProposals(FIRST_PAGE, true, refreshPageSize);
+    } else {
+      await fetchProposals(FIRST_PAGE, true, refreshPageSize);
+    }
+  } finally {
+    showRefreshRunning = false;
   }
-
-  if (shouldUseSuggest()) {
-    await fetchSuggestedProposals(FIRST_PAGE);
-  } else {
-    await fetchProposals(FIRST_PAGE);
-  }
-  listLoaded = true;
-  listNeedsRefresh = false;
 });
 
-const markProposalListStale = () => {
-  listNeedsRefresh = true;
-};
-
-onMounted(() => {
-  uni.$on('proposalListShouldRefresh', markProposalListStale);
-});
-
-onUnmounted(() => {
-  uni.$off('proposalListShouldRefresh', markProposalListStale);
+onHide(() => {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
 });
 
 onPageScroll((e) => {

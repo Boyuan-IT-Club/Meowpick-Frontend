@@ -47,7 +47,7 @@
           <view v-for="item of commentList" :key="item.id" class="item">
             <MyCommentBox :data="item" @like="likeComment" />
           </view>
-          <view v-if="commentList.length === 0 && !commentLoading" class="empty-state">
+          <view v-if="commentsReady && commentList.length === 0 && !commentLoading" class="empty-state">
             <text class="empty-text">暂无吐槽记录</text>
           </view>
         </template>
@@ -91,13 +91,13 @@
                 <view class="delete-area" @click.stop="handleDelete(index)" v-if="item.status === 'pending' && !item.deleted">
                   <text class="delete-text">删除</text>
                 </view>
-                <view class="edit-area" @click.stop="handleReEdit(item)" v-if="item.status === 'rejected'">
+                <view class="edit-area" @click.stop="handleReEdit(item)" v-if="item.status === 'rejected' && !item.deleted">
                   <text class="edit-area-text">重新编辑</text>
                 </view>
               </view>
             </view>
           </view>
-          <view v-if="proposalList.length === 0 && !proposalLoading" class="empty-state">
+          <view v-if="proposalsReady && proposalList.length === 0 && !proposalLoading" class="empty-state">
             <text class="empty-text">暂无提案记录</text>
           </view>
         </template>
@@ -154,8 +154,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
-import { onShow, onPageScroll } from "@dcloudio/uni-app";
+import { computed, ref, shallowRef } from "vue";
+import { onLoad, onShow, onPageScroll } from "@dcloudio/uni-app";
 import { http } from "@/config";
 import type { DtoCommentVO, DtoProposalVO } from "@/api/data-contracts";
 import MyCommentBox from "@/pages/my-comments/MyCommentBox.vue";
@@ -175,7 +175,10 @@ const commentHasMore = ref(true);
 const proposalHasMore = ref(true);
 const commentLoading = ref(false);
 const proposalLoading = ref(false);
-const loading = ref(false);
+const loading = computed(() => commentLoading.value || proposalLoading.value);
+const commentsReady = ref(false);
+const proposalsReady = ref(false);
+const profileLoading = ref(false);
 const nicknameDialogVisible = ref(false);
 const nicknameDraft = ref('');
 const nicknameSaving = ref(false);
@@ -184,9 +187,6 @@ const deleteLoading = ref(false);
 const pendingDeleteIndex = ref(-1);
 const commentPageSize = 5;
 const proposalPageSize = 5;
-let userProfileLoaded = false;
-let commentsLoaded = false;
-let proposalsLoaded = false;
 const userInfo = ref({
   username: '加载中...',
   contribution: 0,
@@ -208,6 +208,8 @@ const avatarInitial = computed(() => {
 });
 
 async function fetchUserProfile() {
+  if (profileLoading.value) return;
+  profileLoading.value = true;
   try {
     const res = await http.UserController.userProfileList();
     if (res.data?.code !== 0) {
@@ -227,6 +229,8 @@ async function fetchUserProfile() {
   } catch (err) {
     console.error('[API] 获取用户资料失败:', err);
     uni.showToast({ title: '获取用户信息失败', icon: 'none' });
+  } finally {
+    profileLoading.value = false;
   }
 }
 
@@ -348,67 +352,70 @@ function handleReEdit(item: DtoProposalVO) {
   });
 }
 
+onLoad(() => {
+  uni.hideTabBar({ animation: false });
+});
+
 onShow(() => {
-  uni.hideTabBar();
-  if (!userProfileLoaded) {
-    fetchUserProfile().then(() => {
-      userProfileLoaded = true;
-    });
-  }
-  if (activeTab.value === 'comment' && !commentsLoaded) {
-    fetchComments(COMMENT_FIRST_PAGE);
-  } else if (activeTab.value === 'proposal' && !proposalsLoaded) {
-    fetchProposals(1, true);
+  // Tab 页面会被缓存，因此每次重新显示都在保留旧内容的同时后台刷新第一页。
+  fetchUserProfile();
+  if (activeTab.value === 'comment') {
+    const refreshSize = Math.min(commentPage.value * commentPageSize, 100);
+    fetchComments(COMMENT_FIRST_PAGE, true, refreshSize);
+  } else {
+    const refreshSize = Math.min(proposalPage.value * proposalPageSize, 100);
+    fetchProposals(1, true, refreshSize);
   }
 });
 
 const switchTab = (tab: 'comment' | 'proposal') => {
   if (activeTab.value === tab) return;
   activeTab.value = tab;
-  if (tab === 'comment' && !commentsLoaded) {
-    fetchComments(COMMENT_FIRST_PAGE);
-  } else if (tab === 'proposal' && !proposalsLoaded) {
-    fetchProposals(1, true);
+  if (tab === 'comment') {
+    const refreshSize = Math.min(commentPage.value * commentPageSize, 100);
+    fetchComments(COMMENT_FIRST_PAGE, true, refreshSize);
+  } else {
+    const refreshSize = Math.min(proposalPage.value * proposalPageSize, 100);
+    fetchProposals(1, true, refreshSize);
   }
 };
 
-function fetchComments(page: number) {
-  if (commentLoading.value || (!commentHasMore.value && page > COMMENT_FIRST_PAGE)) return;
+function fetchComments(page: number, forceRefresh = false, requestPageSize = commentPageSize) {
+  if (commentLoading.value || (!forceRefresh && !commentHasMore.value && page > COMMENT_FIRST_PAGE)) return;
   commentLoading.value = true;
-  loading.value = true;
 
   if (page === COMMENT_FIRST_PAGE) commentHasMore.value = true;
 
-  http.CommentController.commentHistoryCreate({ page, pageSize: commentPageSize }).then((res) => {
+  http.CommentController.commentHistoryCreate({ page, pageSize: requestPageSize }).then((res) => {
     if (res.data?.code === 0) {
       const responseData = res.data.data || res.data;
       const comments = responseData?.comments || [];
       commentList.value = page === COMMENT_FIRST_PAGE
         ? comments
         : [...commentList.value, ...comments];
-      commentsLoaded = true;
       const total = responseData?.total;
       commentHasMore.value = typeof total === 'number' && total >= commentList.value.length
         ? commentList.value.length < total
-        : comments.length === commentPageSize;
-      commentPage.value = page;
+        : comments.length === requestPageSize;
+      commentPage.value = forceRefresh
+        ? Math.max(COMMENT_FIRST_PAGE, Math.ceil(requestPageSize / commentPageSize))
+        : page;
     }
   }).catch((err) => {
     console.error('[API] 获取评论历史失败:', err);
   }).finally(() => {
     commentLoading.value = false;
-    loading.value = false;
+    commentsReady.value = true;
   });
 }
 
-function fetchProposals(page: number, forceRefresh = false) {
+function fetchProposals(page: number, forceRefresh = false, requestPageSize = proposalPageSize) {
   if (proposalLoading.value || (!forceRefresh && !proposalHasMore.value && page > 1)) return;
   proposalLoading.value = true;
-  loading.value = true;
 
   if (page === 1) proposalHasMore.value = true;
 
-  http.ProposalController.proposalHistoryList({ page, pageSize: proposalPageSize }).then((res) => {
+  http.ProposalController.proposalHistoryList({ page, pageSize: requestPageSize }).then((res) => {
     if (res.data?.code === 0) {
       const responseData = res.data.data || res.data;
       const proposals = responseData?.proposals || [];
@@ -419,18 +426,19 @@ function fetchProposals(page: number, forceRefresh = false) {
       proposalList.value = page === 1
         ? mappedProposals
         : [...proposalList.value, ...mappedProposals];
-      proposalsLoaded = true;
       const total = responseData?.total;
       proposalHasMore.value = typeof total === 'number' && total >= proposalList.value.length
         ? proposalList.value.length < total
-        : proposals.length === proposalPageSize;
-      proposalPage.value = page;
+        : proposals.length === requestPageSize;
+      proposalPage.value = forceRefresh
+        ? Math.max(1, Math.ceil(requestPageSize / proposalPageSize))
+        : page;
     }
   }).catch((err) => {
     console.error('[API] 获取提案历史失败:', err);
   }).finally(() => {
     proposalLoading.value = false;
-    loading.value = false;
+    proposalsReady.value = true;
   });
 }
 
@@ -476,7 +484,12 @@ async function confirmDeleteProposal() {
       proposalId: proposal.id
     });
     if (res.data?.code === 0) {
-      proposalList.value.splice(index, 1);
+      const deleteResult = res.data.data || res.data;
+      proposalList.value[index] = {
+        ...proposal,
+        deleted: deleteResult?.deleted ?? true,
+        deletedAt: deleteResult?.deletedAt || new Date().toISOString()
+      } as DtoProposalVO;
       deleteDialogVisible.value = false;
       pendingDeleteIndex.value = -1;
       uni.showToast({ title: '已删除', icon: 'success' });
@@ -496,18 +509,6 @@ function goToProposalDetail(item: DtoProposalVO) {
     url: `/pages/proposal/detail?id=${item.id}&data=${encodeURIComponent(JSON.stringify(item))}`
   });
 }
-
-const markProposalHistoryStale = () => {
-  proposalsLoaded = false;
-};
-
-onMounted(() => {
-  uni.$on('proposalListShouldRefresh', markProposalHistoryStale);
-});
-
-onUnmounted(() => {
-  uni.$off('proposalListShouldRefresh', markProposalHistoryStale);
-});
 
 function handleBottom() {
   if (activeTab.value === 'comment') {
