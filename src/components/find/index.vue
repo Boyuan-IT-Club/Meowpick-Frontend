@@ -17,7 +17,7 @@
       />
     </view>
     <scroll-view
-      v-if="isVisible && searchText"
+      v-if="isVisible && searchText.trim()"
       scroll-y
       class="search-list"
       :lower-threshold="80"
@@ -43,8 +43,10 @@
           <view class="line" />
         </view>
         <view v-if="suggestLoading" class="suggest-state">加载中...</view>
-        <view v-else-if="suggestNoMore && suggestList.length > 0" class="suggest-state">没有更多了</view>
         <view v-else-if="suggestNoMore && suggestList.length === 0" class="suggest-state">暂无匹配结果</view>
+        <view v-if="suggestNoMore && !suggestLoading" class="proposal-entry-row">
+          <ProposalSearchEntry />
+        </view>
         <view class="suggest-bottom-spacer" />
     </scroll-view>
   </view>
@@ -55,6 +57,7 @@ import { useInput, useSuggest, SearchTypeMap } from "./index";
 import { ref, watch } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
+import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
 import { navigateToPage, switchTabPage } from "@/utils/navigation";
 
 const props = defineProps<{
@@ -229,6 +232,13 @@ const jump2List = (keyword: string, type: string) => {
     color: #999999;
     font-size: 3.2vw;
     text-align: center;
+  }
+  .proposal-entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 90vw;
   }
   .suggest-bottom-spacer {
     height: 22vw;

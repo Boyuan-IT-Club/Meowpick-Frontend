@@ -37,7 +37,6 @@
     <div class="category" />
     <div class="recommend" />
 
-    <ProposalSearchEntry />
   </view>
 </template>
 
@@ -49,7 +48,6 @@ import { onShow, onPageScroll } from "@dcloudio/uni-app";
 import { http } from "@/config";
 import PubSub from "@/config/utils/pubsub";
 import find from "@/components/find/index.vue";
-import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
 import { navigateToPage } from "@/utils/navigation";
 
 const tokenStore = useTokenStore();
