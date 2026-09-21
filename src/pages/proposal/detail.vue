@@ -232,19 +232,22 @@ const goBack = () => {
       display: flex;
       flex-direction: row;
       align-items: center;
-      max-width: 73vw;
+      width: 80vw;
+      max-width: 80vw;
       margin-left: 2vw;
       white-space: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
 
       .txt {
-        // Override the global .go-back .txt { width: 100vw }, otherwise the
-        // original name consumes a full row and pushes the final name away.
+        // 标题组统一横向滚动，避免原课程名或修改后的课程名被省略号永久截断。
         width: auto;
         margin-left: 0;
-        max-width: 35vw;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        flex: 0 1 auto;
+        max-width: none;
+        overflow: visible;
+        text-overflow: clip;
+        flex: 0 0 auto;
       }
       .original-title.changed {
         color: #ffd6df;
