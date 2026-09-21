@@ -175,6 +175,7 @@ import TeacherListModal from '@/components/proposal-components/TeacherListModal.
 import AddTeacherModal from '@/components/proposal-components/AddTeacherModal.vue';
 import AppDialog from '@/components/app-dialog/AppDialog.vue';
 import { navigateBackPage } from '@/utils/navigation';
+import { StorageKeys } from '@/utils/const';
 import { getContentReviewError, hasControlCharacters } from '@/utils/contentReview';
 import { getProposalErrorMessage } from '@/utils/proposalError';
 
@@ -383,6 +384,24 @@ const handleTeacherEditorClose = () => {
 
 const goBack = () => {
     navigateBackPage();
+};
+
+const goToMyProposals = () => {
+    const targetUrl = '/pages/my-comments/my-comments';
+    uni.setStorageSync(StorageKeys.MyPageActiveTab, 'proposal');
+    uni.switchTab({
+        url: targetUrl,
+        fail: (error) => {
+            console.error('[Navigation] switchTab 到我的提案失败，尝试 reLaunch:', error);
+            uni.reLaunch({
+                url: targetUrl,
+                fail: (fallbackError) => {
+                    console.error('[Navigation] reLaunch 到我的提案失败:', fallbackError);
+                    uni.showToast({ title: '页面跳转失败，请点击“我的”查看提案', icon: 'none' });
+                }
+            });
+        }
+    });
 };
 
 const fillFormFromProposal = (proposal: any) => {
@@ -637,7 +656,7 @@ const submit = async () => {
             if (res.data && res.data.code === 0) {
                 uni.showToast({ title: isResubmitting ? '重新提交成功' : '提交成功', icon: 'success' });
                 uni.$emit('proposalListShouldRefresh');
-                setTimeout(() => navigateBackPage(), 1500);
+                goToMyProposals();
             } else {
                 uni.showToast({
                     title: getProposalErrorMessage(res.data, isResubmitting ? 'resubmit' : 'create'),

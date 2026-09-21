@@ -11,7 +11,8 @@ export const enum StorageKeys {
     BackendEnv = "backendEnv",
     BackendLane = "backendLane",
     EnabledDebug = "enableDebug",
-    HistorySearchText = "historySearchText"
+    HistorySearchText = "historySearchText",
+    MyPageActiveTab = "myPageActiveTab"
 }
 
 export const enum BackendEnv {

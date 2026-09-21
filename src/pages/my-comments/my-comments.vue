@@ -175,6 +175,7 @@ import AppDialog from "@/components/app-dialog/AppDialog.vue";
 import { navigateToPage } from "@/utils/navigation";
 import { getContentReviewError, hasControlCharacters } from "@/utils/contentReview";
 import { getProposalErrorMessage } from "@/utils/proposalError";
+import { StorageKeys } from "@/utils/const";
 
 const activeTab = ref<'comment' | 'proposal'>('comment');
 const commentList = ref<DtoCommentVO[]>([]);
@@ -371,6 +372,12 @@ onLoad(() => {
 });
 
 onShow(() => {
+  const requestedTab = uni.getStorageSync(StorageKeys.MyPageActiveTab);
+  if (requestedTab === 'proposal') {
+    activeTab.value = 'proposal';
+    uni.removeStorageSync(StorageKeys.MyPageActiveTab);
+  }
+
   // Tab 页面会被缓存，因此每次重新显示都在保留旧内容的同时后台刷新第一页。
   fetchUserProfile();
   if (activeTab.value === 'comment') {
