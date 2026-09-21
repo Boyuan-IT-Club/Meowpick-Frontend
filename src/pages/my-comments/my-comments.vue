@@ -45,7 +45,7 @@
     <view class="history-list">
         <template v-if="activeTab === 'comment'">
           <view v-for="item of commentList" :key="item.id" class="item">
-            <MyCommentBox :data="item" @like="likeComment" />
+            <MyCommentBox :data="item" @like="likeComment" @delete="handleDeleteComment" />
           </view>
           <view v-if="commentsReady && commentList.length === 0 && !commentLoading" class="empty-state">
             <text class="empty-text">暂无吐槽记录</text>
@@ -88,7 +88,7 @@
 
               <view class="proposal-footer">
                 <view class="footer-spacer" />
-                <view class="delete-area" @click.stop="handleDelete(index)" v-if="item.status === 'pending' && !item.deleted">
+                <view class="delete-area" @click.stop="handleDeleteProposal(index)" v-if="item.status === 'pending' && !item.deleted">
                   <text class="delete-text">删除</text>
                 </view>
                 <view class="edit-area" @click.stop="handleReEdit(item)" v-if="item.status === 'rejected' && !item.deleted">
@@ -142,6 +142,17 @@
   />
 
   <AppDialog
+    v-model:visible="commentDeleteDialogVisible"
+    title="删除这条吐槽？"
+    message="删除后无法恢复，请确认是否继续。"
+    :loading="commentDeleteLoading"
+    :close-on-mask="!commentDeleteLoading"
+    confirm-text="确认删除"
+    @confirm="confirmDeleteComment"
+    @cancel="pendingDeleteCommentId = ''"
+  />
+
+  <AppDialog
     v-model:visible="deleteDialogVisible"
     title="删除这条提案？"
     message="删除后无法恢复，请确认是否继续。"
@@ -182,6 +193,9 @@ const profileLoading = ref(false);
 const nicknameDialogVisible = ref(false);
 const nicknameDraft = ref('');
 const nicknameSaving = ref(false);
+const commentDeleteDialogVisible = ref(false);
+const commentDeleteLoading = ref(false);
+const pendingDeleteCommentId = ref('');
 const deleteDialogVisible = ref(false);
 const deleteLoading = ref(false);
 const pendingDeleteIndex = ref(-1);
@@ -461,7 +475,42 @@ function likeComment(target: string) {
   });
 }
 
-function handleDelete(index: number) {
+function handleDeleteComment(commentId: string) {
+  if (!commentId || commentDeleteLoading.value) return;
+  pendingDeleteCommentId.value = commentId;
+  commentDeleteDialogVisible.value = true;
+}
+
+async function confirmDeleteComment() {
+  const commentId = pendingDeleteCommentId.value;
+  if (!commentId) {
+    commentDeleteDialogVisible.value = false;
+    return;
+  }
+
+  commentDeleteLoading.value = true;
+  try {
+    const res = await http.CommentController.commentDeleteCreate(commentId);
+    if (res.data?.code === 0) {
+      commentList.value = commentList.value.filter(comment => comment.id !== commentId);
+      commentDeleteDialogVisible.value = false;
+      pendingDeleteCommentId.value = '';
+      uni.showToast({ title: '吐槽已删除', icon: 'success' });
+
+      const refreshSize = Math.min(commentPage.value * commentPageSize, 100);
+      fetchComments(COMMENT_FIRST_PAGE, true, refreshSize);
+    } else {
+      uni.showToast({ title: '删除吐槽失败，请稍后重试', icon: 'none' });
+    }
+  } catch (err) {
+    console.error('[API] 删除吐槽失败:', err);
+    uni.showToast({ title: '网络异常，请稍后重试', icon: 'none' });
+  } finally {
+    commentDeleteLoading.value = false;
+  }
+}
+
+function handleDeleteProposal(index: number) {
   const proposal = proposalList.value[index];
   if (!proposal?.id) return;
 

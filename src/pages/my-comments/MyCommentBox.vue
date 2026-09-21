@@ -25,13 +25,18 @@
       </view>
       <view class="time">{{ format(props.data.createdAt) }}</view>
       <view class="content">{{ props.data.content }}</view>
-      <view class="like">
-        <image
-          :src="props.data.like ? Liked : Like"
-          class="like-icon"
-          @click="like"
-        />
-        <view class="like-num">{{ props.data.likeCnt }}</view>
+      <view class="comment-actions">
+        <view class="delete-action" @tap.stop="remove">
+          <text>删除</text>
+        </view>
+        <view class="like">
+          <image
+            :src="props.data.like ? Liked : Like"
+            class="like-icon"
+            @tap.stop="like"
+          />
+          <view class="like-num">{{ props.data.likeCnt }}</view>
+        </view>
       </view>
     </view>
   </view>
@@ -51,10 +56,15 @@ const props = defineProps<Props>();
 
 const emit = defineEmits<{
   like: (id: string) => void;
+  delete: (id: string) => void;
 }>();
 
 function like() {
   emit("like", props.data.id);
+}
+
+function remove() {
+  emit("delete", props.data.id);
 }
 
 function format(timeStamp: string): string {
@@ -156,21 +166,32 @@ function format(timeStamp: string): string {
       line-height: 1.5;
       font-size: 3.9vw;
     }
+    .comment-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4vw;
+      padding: 2vw 4vw 3vw;
+
+      .delete-action {
+        padding: 1.4vw 3vw;
+        color: #b70030;
+        background-color: #fff1f4;
+        border-radius: var(--app-component-radius, 5vw);
+        font-size: 3.3vw;
+        line-height: 1;
+      }
+    }
     .like {
       display: flex;
       flex-direction: row;
-      margin-left: 75vw;
-      margin-top: 2vw;
-      margin-bottom: 3vw;
+      align-items: center;
       .like-icon {
-        top: 5vw;
         width: 5.86vw;
         height: 5.86vw;
       }
       .like-num {
-        top: 5.5vw;
         margin-left: 2vw;
-        margin-top: 1vw;
         font-size: 3.8vw;
       }
     }
