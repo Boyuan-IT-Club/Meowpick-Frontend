@@ -146,6 +146,7 @@ const handleMaskClick = () => {
   font-size: 3.3vw;
   line-height: 1.6;
   text-align: center;
+  white-space: pre-line;
 }
 
 .dialog-input-wrap {

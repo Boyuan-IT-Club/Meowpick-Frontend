@@ -152,7 +152,7 @@
       v-model:visible="nicknameDialogVisible"
       v-model="nicknameDraft"
       title="请先设置昵称"
-      message="你选择了展示昵称。设置后，提案通过生成的课程会展示该昵称。"
+      :message="'你选择了展示昵称。提案通过后课程会展示该昵称。\n请注意：30天内只能修改一次。'"
       placeholder="请输入不超过15个字符的昵称"
       :max-length="15"
       :show-input="true"

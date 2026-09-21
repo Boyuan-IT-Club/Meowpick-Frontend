@@ -130,7 +130,7 @@
     :visible="true"
     v-model="nicknameDraft"
     title="编辑昵称"
-    message="昵称将用于展示你的课程贡献，设置后 30 天内不能再次修改。"
+    :message="'昵称将用于展示你的课程贡献。\n请注意：30天内只能修改一次。'"
     placeholder="请输入不超过15个字符的昵称"
     :max-length="15"
     :show-input="true"
