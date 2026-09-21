@@ -1,73 +1,62 @@
-import type { CommentVO, Course, CourseVO, TeacherVO } from "@/api/data-contracts";
-
-type choose = {
-  course?: CourseVO[];
-  teacher?: CourseVO[];
-  department?: CourseVO[];
-  category?: any[];
-};
-const map = {
-  course: useCourseStore(),
-  teacher: useCourseStore(),
-  comment: useCourseStore(),
-  post: useCourseStore()
-};
+import type { DtoCourseVO } from "@/api/data-contracts";
+import { navigateToPage } from "@/utils/navigation";
 
 export function useChoose() {
+  const FIRST_PAGE = 1;
   const keyword = shallowRef("");
   const type = shallowRef<"course" | "teacher" | "department" | "category">(
     "course"
   );
-  const rows = ref<choose>({
-    course: [],
-    teacher: [],
-    department: [],
-    category: []
-  });
-  const page = ref(0);
+  const rows = ref<DtoCourseVO[]>([]);
+  const page = ref(FIRST_PAGE);
 
   function jump(id: string) {
-    // map[type.value].setData(item)
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/course/index/index?id=${id}`
     });
   }
 
-  function search(page: number) {
+  function search(p: number) {
     if (keyword.value.length > 0) {
-      http.SearchController.search({
+      console.log('[useChoose] search called:', { keyword: keyword.value, type: type.value, page: p });
+      http.CoursesController.searchCreate({
         keyword: keyword.value,
         type: type.value,
-        page,
+        page: p,
         pageSize: 10
       }).then((res) => {
-        // 确保 type.value 对应的数组已初始化
-        if (!rows.value[type.value]) {
-          rows.value[type.value] = [];
-        }
-        
-        // 正确处理响应数据，将 teachers 映射为 teacherList 以匹配组件需要的数据结构
-        const courses = (res.data.data.courses || []).map(course => ({
+        console.log('[useChoose] response:', JSON.stringify(res.data).substring(0, 500));
+
+        const rawData = res.data?.data?.courses || res.data?.courses || res.data?.data?.data?.courses || [];
+        console.log('[useChoose] rawData:', rawData);
+        const courses = rawData.map((course: any) => ({
           ...course,
-          teacherList: course.teachers || [], // 给模板的 teacherList 字段
-          tagCount: course.tagCount || {}     // 保证 tagCount 不为 null
+          teacherList: course.teachers || [],
+          tagCount: course.tagCount || {}
         }));
-        
-        rows.value[type.value] = [
-          ...rows.value[type.value]!,
-          ...courses
-        ];
-        console.log("搜索信息：", rows.value[type.value]);
+
+        if (p === FIRST_PAGE) {
+          rows.value = courses;
+        } else {
+          rows.value = [...rows.value, ...courses];
+        }
+        console.log('[useChoose] rows updated:', rows.value);
+      }).catch((err) => {
+        console.error('[useChoose] search error:', err);
+        rows.value = [];
       });
     }
   }
 
-  watch([page], () => {
+  function loadMore() {
+    page.value++;
     search(page.value);
-  });
+  }
+
   watch([keyword, type], () => {
-    rows.value[type.value] = [];
-    search(page.value);
+    rows.value = [];
+    page.value = FIRST_PAGE;
+    search(FIRST_PAGE);
   });
 
   return {
@@ -75,6 +64,8 @@ export function useChoose() {
     type,
     rows,
     page,
-    jump
+    jump,
+    search,
+    loadMore
   };
 }

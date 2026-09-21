@@ -5,20 +5,22 @@ type Props = {
 };
 
 export function useCourseComment(p: Props) {
-  const page = shallowRef(0);
+  const FIRST_PAGE = 1;
+  const page = shallowRef(FIRST_PAGE);
   const list = ref<{ [key: string]: CommentVO }>({});
   let query = true;
 
   function fetch(id: string, page: number) {
-    if (page == 0) {
+    if (page === FIRST_PAGE) {
       query = true;
     }
     if (query) {
-      http.CommentController.query({ id, page }).then((res) => {
-        res.data.data.rows?.forEach((comment) => {
+      http.CommentController.commentQueryList({ courseId: id, page, pageSize: 10 }).then((res) => {
+        const responseData = res.data.data || res.data;
+        responseData?.rows?.forEach((comment) => {
           list.value[comment.id!] = comment;
         });
-        query = Object.values(list.value).length < res.data.data.total!;
+        query = Object.values(list.value).length < (responseData?.total ?? 0);
       });
     }
   }

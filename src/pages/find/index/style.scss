@@ -17,8 +17,8 @@
   }
 
   .input {
+    border-radius: var(--app-component-radius, 5vw);
     @apply
-    rounded-lg
     overflow-hidden
     ;
   }

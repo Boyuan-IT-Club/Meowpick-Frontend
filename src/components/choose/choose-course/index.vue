@@ -13,13 +13,15 @@
         <view class="circle" />
         <view
           v-for="item of props.data?.teacherList"
+          :key="item.id || formatTeacherName(item)"
           class="instructor"
-          >{{ item.name }}</view
+          >{{ formatTeacherName(item) }}</view
         >
       </view>
       <view class="tip">
         <view
-          v-for="item of getTop3List(props.data?.tagCount!)"
+          v-for="item of getTop3List(props.data?.tagCount || {})"
+          :key="item.tag"
           class="item"
         >
           <image class="emoji" :src="Emoji(item.tag)" />
@@ -31,11 +33,12 @@
 </template>
 
 <script setup lang="ts">
-import type { CourseVO } from "@/api/data-contracts";
+import type { DtoCourseVO } from "@/api/data-contracts";
 import { Emoji, getTop3List } from "@/utils/tags";
+import { formatTeacherName } from "@/utils/teacher";
 
 type Props = {
-  data: CourseVO;
+  data: DtoCourseVO;
 };
 const props = defineProps<Props>();
 </script>
@@ -46,13 +49,13 @@ const props = defineProps<Props>();
   width: 89vw;
   height: auto;
   margin-top: 5vw;
-  border-radius: 3vw;
+  border-radius: var(--app-component-radius, 5vw);
   .search-result {
     background-color: #ffffff;
     width: 87vw;
     height: auto;
     margin-left: 1vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     box-shadow: 4px 4px 16px 0px #0000001f;
     padding: 1.5vw;
     .title {
@@ -106,7 +109,7 @@ const props = defineProps<Props>();
         display: flex;
         flex-direction: row;
         padding: 1.5vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         margin-left: 2vw;
         margin-bottom: 2vw;
         .emoji {

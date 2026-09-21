@@ -1,5 +1,5 @@
 <template>
-  <layout class="background" @on-bottom="handleBottom()">
+  <Layout class="background" @on-bottom="handleBottom">
     <view class="top-bar">
       <view class="go-back" @click="goBack">
         <image src="../../..//images/go-back.png" class="icon" />
@@ -15,11 +15,14 @@
     <view class="line" />
     <view class="comment-box">
       <view class="comment-title">
-        <image class="icon" src="@/images/comment-icon.png" />
-        <view class="title">课程吐槽</view>
+        <view class="title-left">
+          <image class="icon" src="@/images/comment-icon.png" />
+          <view class="title">课程吐槽</view>
+        </view>
+        <text class="contributor">贡献者：{{ contributor || '/' }}</text>
       </view>
 
-      <CommentList :id="id" class="comment-item" />
+      <CommentList :id="id" :refresh-key="commentsRefreshKey" class="comment-item" />
     </view>
     <view class="comment-button">
       <image
@@ -28,20 +31,29 @@
         @click="jump2comment()"
       />
     </view>
-  </layout>
+  </Layout>
 </template>
 
 <script setup lang="ts">
 import { useCourse } from "./index";
 import CommentList from "@/pages/course/index/CommentList.vue";
+import CourseHeader from "@/components/course/course-header/index.vue";
+import Layout from "@/components/layout/index.vue";
+import { onLoad, onShow } from "@dcloudio/uni-app";
+import PubSub from "@/config/utils/pubsub";
+import { navigateBackPage, navigateToPage } from "@/utils/navigation";
 
 let course_id = "";
-const { fetch, id, course, teachers, trends } = useCourse();
+const commentsRefreshKey = ref(0);
+const { fetch, id, course, teachers, trends, contributor } = useCourse();
 onLoad((options: any) => {
   course_id = options.id;
 });
+
 onShow(() => {
+  if (!course_id) return;
   fetch(course_id);
+  commentsRefreshKey.value++;
 });
 
 function handleBottom() {
@@ -49,7 +61,7 @@ function handleBottom() {
 }
 
 function jump2comment() {
-  uni.navigateTo({
+  navigateToPage({
     url: `/pages/course/comment/index?id=${id.value}`
   });
 }
@@ -59,7 +71,7 @@ function format(time: string) {
 }
 
 const goBack = () => {
-  uni.navigateBack({
+  navigateBackPage({
     delta: 1
   });
 };
@@ -123,7 +135,7 @@ const goBack = () => {
   width: 89vw;
   height: 0.3vw;
   background-color: #e9e9e9;
-  margin-top: 35vw;
+  margin-top: 40vw;
   margin-left: 5vw;
 }
 .comment-box {
@@ -132,17 +144,30 @@ const goBack = () => {
   flex-direction: column;
   .comment-title {
     display: flex;
-    flex-direction: row;
-    .icon {
-      width: 8vw;
-      height: 7vw;
-      margin-left: 32vw;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5vw;
+
+    .title-left {
+      display: flex;
+      align-items: center;
+
+      .icon {
+        width: 8vw;
+        height: 7vw;
+      }
+      .title {
+        font-size: 4.5vw;
+        margin-left: 3vw;
+        font-weight: bold;
+        letter-spacing: 0.3vw;
+      }
     }
-    .title {
-      font-size: 4.5vw;
-      margin-left: 3vw;
-      font-weight: bold;
-      letter-spacing: 0.3vw;
+
+    .contributor {
+      margin-right: 2vw;
+      color: #999;
+      font-size: 3.2vw;
     }
   }
 

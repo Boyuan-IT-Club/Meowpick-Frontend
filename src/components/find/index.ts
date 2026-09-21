@@ -1,15 +1,20 @@
 import type {
-  SearchHistoryVO,
-  CommentVO,
-  Course,
-  TeacherVO
+  DtoSearchHistoryVO,
+  DtoSearchSuggestionsVO,
+  DtoCommentVO,
+  DtoCourseVO,
+  DtoTeacherVO
 } from "@/api/data-contracts";
+import { ref, computed, shallowRef, watch, watchEffect } from "vue";
+import { http } from "@/config";
+import PubSub from "@/config/utils/pubsub";
+import { navigateToPage } from "@/utils/navigation";
 
 export const useInput = () => {
   const searchText = ref("");
   const placeHolder = shallowRef("搜索课程类别、名称、院系或任课教师");
   const list = shallowRef<any[]>([]);
-  const searchHistory = shallowRef<SearchHistoryVO[]>([]);
+  const searchHistory = shallowRef<DtoSearchHistoryVO[]>([]);
   const isSearch = ref(false);
 
   watchEffect(() => {
@@ -40,19 +45,14 @@ export const useInput = () => {
 };
 
 type choose = {
-  course?: Course[];
-  teacher?: TeacherVO[];
-  comment?: CommentVO[];
+  course?: DtoCourseVO[];
+  teacher?: DtoTeacherVO[];
+  comment?: DtoCommentVO[];
   post?: any[];
-};
-const map = {
-  course: useCourseStore(),
-  teacher: useCourseStore(),
-  comment: useCourseStore(),
-  post: useCourseStore()
 };
 
 export function useSuggest() {
+  const SUGGEST_PAGE_SIZE = 10;
   const keyword = shallowRef("");
   const type = shallowRef<"course" | "teacher" | "comment" | "post">("course");
   const rows = ref<choose>({
@@ -61,12 +61,15 @@ export function useSuggest() {
     comment: [],
     post: []
   });
-  const suggestList = ref<object[]>([]);
-  const page = ref(0);
+  const suggestList = ref<any[]>([]);
+  const page = ref(1);
+  const suggestLoading = ref(false);
+  const suggestNoMore = ref(false);
+  let requestVersion = 0;
 
   function jump(id: string) {
     // map[type.value].setData(item)
-    uni.navigateTo({
+    navigateToPage({
       url: `/pages/${type.value}/index/index?id=${id}`
     });
   }
@@ -84,42 +87,62 @@ export function useSuggest() {
   //     }
   // }
 
-  function suggestContent(page: number) {
-    if (!keyword.value) return;
+  async function suggestContent(targetPage: number, reset: boolean) {
+    const currentKeyword = keyword.value.trim();
+    if (!currentKeyword || suggestLoading.value) return;
 
-    http.SearchController.suggest({
-      keyword: keyword.value,
-      pageNum: page,
-      pageSize: 15
-    }).then((res) => {
-      const suggestions = res.data.data.suggestions || [];
+    const version = ++requestVersion;
+    suggestLoading.value = true;
+    try {
+      const res = await http.SearchController.searchSuggestList({
+        keyword: currentKeyword,
+        page: targetPage,
+        pageSize: SUGGEST_PAGE_SIZE
+      });
+      if (version !== requestVersion || currentKeyword !== keyword.value.trim()) return;
 
-      // 合并旧数据和新数据
-      const merged = [...suggestList.value, ...suggestions.map((item: any) => ({
-        data: item.name,
-        type: item.type,
-        id: `${item.type}-${item.name}` // 用 type+name 拼接做唯一 id
-      }))];
+      console.log('[DEBUG] searchSuggest response:', JSON.stringify(res.data));
+      const suggestions: DtoSearchSuggestionsVO[] = res.data?.suggestions ||
+        res.data.data?.suggestions || res.data.data?.data?.suggestions || [];
 
-      // 去重：type+name 一起判断
-      const unique = merged.filter(
-        (item, index, self) =>
-          index === self.findIndex(
-            (t) => t.type === item.type && t.data === item.data
-          )
+      // 后端已按匹配度统一排序，前端按分页顺序追加，不按建议类型重排。
+      const mapped = suggestions
+        .filter(item => Boolean(item.searchValue))
+        .map(item => ({
+          data: item.searchValue!,
+          type: item.type || 'course',
+          id: `${item.type || 'course'}-${item.searchValue}`
+        }));
+      const combined = reset ? mapped : [...suggestList.value, ...mapped];
+      suggestList.value = combined.filter(
+        (item, index, self) => index === self.findIndex(
+          candidate => candidate.type === item.type && candidate.data === item.data
+        )
       );
-
-      suggestList.value = unique;
-      console.log("去重后提示信息：", suggestList.value);
-    });
+      page.value = targetPage;
+      suggestNoMore.value = suggestions.length < SUGGEST_PAGE_SIZE;
+    } catch (err) {
+      if (version === requestVersion) {
+        console.error('[API] 搜索建议失败:', err);
+        if (reset) suggestList.value = [];
+      }
+    } finally {
+      if (version === requestVersion) suggestLoading.value = false;
+    }
   }
 
-  watch([page], () => {
-    suggestContent(page.value);
-  });
+  function loadMoreSuggestions() {
+    if (suggestLoading.value || suggestNoMore.value || !keyword.value.trim()) return;
+    suggestContent(page.value + 1, false);
+  }
+
   watch([keyword, type], () => {
+    requestVersion++;
     suggestList.value = [];
-    suggestContent(page.value);
+    page.value = 1;
+    suggestNoMore.value = false;
+    suggestLoading.value = false;
+    if (keyword.value.trim()) suggestContent(1, true);
   });
 
   return {
@@ -128,7 +151,10 @@ export function useSuggest() {
     rows,
     page,
     jump,
-    suggestList
+    suggestList,
+    suggestLoading,
+    suggestNoMore,
+    loadMoreSuggestions
   };
 }
 

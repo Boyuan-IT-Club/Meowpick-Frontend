@@ -59,20 +59,49 @@
     },
     {
       "path": "pages/web-frame/web-frame"
+    },
+    {
+      "path": "pages/proposal/list", 
+      "style": {
+        "navigationStyle": "custom"  
+      }
+    },
+    {
+      "path": "pages/proposal/propose",  
+      "style": {
+        "navigationStyle": "custom"  
+      }
+    },
+    {
+      "path": "pages/proposal/detail",  
+      "style": {
+        "navigationStyle": "custom"  
+      }
+    },
+    {
+      "path": "pages/proposal/log",  
+      "style": {
+        "navigationStyle": "custom"  
+      }
     }
   ],
   "tabBar": {
     "color": "#ffffff",
     "selectedColor": "#ffffff",
     "backgroundColor": "#ffffff",
+    "position": "bottom",
     "list": [
       {
-        "pagePath": "pages/find/index/index",
+        "pagePath": "pages/home/home",
         "text": "搜索"
       },
       {
         "pagePath": "pages/my-comments/my-comments",
-        "text": "我的吐槽"
+        "text": "我的"
+      },
+      {
+        "pagePath": "pages/proposal/list",
+        "text": "提案"
       }
     ]
   }

@@ -21,7 +21,7 @@ const { list, like, next, fetch, page } = useCourseComment(props);
 const show = ref(false);
 
 function onComment() {
-  page.value = 0;
+  page.value = 1;
   list.value = {};
   fetch(props.id, page.value);
   show.value = false;

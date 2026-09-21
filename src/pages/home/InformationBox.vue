@@ -31,7 +31,7 @@ const text3 = `* 新增统计课程标签数量`;
     position: relative;
     left: 2vw;
     flex-direction: column;
-    border-radius: 2vw;
+    border-radius: var(--app-component-radius, 5vw);
     word-wrap: break-word; /* 允许长单词或URL地址换行 */
     overflow-wrap: break-word; /* 允许在单词内部换行以避免溢出 */
     .title {

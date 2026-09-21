@@ -1,7 +1,7 @@
 .wrapper {
   background-color: #EDEDEF;
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   @apply
-  rounded-tl-lg rounded-tr-lg
   shadow overflow-hidden
   ;
 
@@ -34,8 +34,9 @@
   }
 
   .search-text {
+    border-radius: var(--app-component-radius, 5vw);
     @apply
-    flex-1 h-14 px-3 rounded
+    flex-1 h-14 px-3
     text-gray-700
     ;
   }

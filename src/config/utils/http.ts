@@ -1,20 +1,36 @@
-import { ContentType } from "@/api/http-client";
+import { ContentType, HttpClient } from "@/api/http-client";
+import { Course } from "@/api/Course";
+import { Courses } from "@/api/Courses";
+import { Comment } from "@/api/Comment";
+import { Teacher } from "@/api/Teacher";
+import { Search } from "@/api/Search";
+import { Like } from "@/api/Like";
+import { Proposal } from "@/api/Proposal";
+import { Auth } from "@/api/Auth";
+import { ChangeLog } from "@/api/Changelog";
+import { User } from "@/api/User";
 import { StorageKeys } from "@/utils/const";
 import { UniAdapter } from "uniapp-axios-adapter";
+import { useTokenStore } from "@/config";
+import { ref } from "vue";
 
 class HttpRequest<
     SecurityDataType = unknown
 > extends HttpClient<SecurityDataType> {
-  public CourseController = new CourseApi(this);
-  public SearchController = new SearchController(this);
-  public UserController = new UserApi(this);
-  public CommentController = new CommentApi(this);
-  public TeacherController = new TeacherApi(this);
-  public ActionController = new ActionApi(this);
+  public CourseController = new Course(this);
+  public CoursesController = new Courses(this);
+  public SearchController = new Search(this);
+  public CommentController = new Comment(this);
+  public TeacherController = new Teacher(this);
+  public ProposalController = new Proposal(this);
+  public LikeController = new Like(this);
+  public AuthController = new Auth(this);
+  public ChangeLogController = new ChangeLog(this);
+  public UserController = new User(this);
 
   async sign_in(data: any) {
     const resp = await this.request({
-      path: `/api/sign_in`,
+      path: `/api/auth/sign_in`,
       method: "POST",
       body: data,
       type: ContentType.Json,
@@ -26,7 +42,17 @@ class HttpRequest<
 }
 
 const api = new HttpRequest({
-  // paramsSerializer: (params) => qs.stringify(params, { indices: false }),
+  paramsSerializer: (params) => {
+    const parts: string[] = [];
+    Object.entries(params || {}).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach(v => parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(v)}`));
+      } else if (value !== undefined && value !== null && value !== '') {
+        parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+      }
+    });
+    return parts.join('&');
+  },
   baseURL: import.meta.env.VITE_SERVER_HOST_PORT,
   adapter: UniAdapter, // 指定适配器
   timeout: 3000
@@ -35,11 +61,15 @@ const api = new HttpRequest({
 api.instance.interceptors.request.use(
     (config) => {
       const backendEnv = ref(uni.getStorageSync(StorageKeys.BackendEnv));
-      config.headers![process.env.VITE_TOKEN_NAME] = `Bearer ${
-          useTokenStore().token
-      }`;
+      const token = useTokenStore().token;
+      config.headers![process.env.VITE_TOKEN_NAME] = `Bearer ${token}`;
       config.headers!["X-Xh-Env"] = backendEnv.value;
-      console.log(config);
+      console.log('[DEBUG] request config:', {
+        url: config.url,
+        method: config.method,
+        headers: config.headers,
+        token: token ? 'exists' : 'empty'
+      });
       return config;
     },
     (error) => {
@@ -51,9 +81,12 @@ api.instance.interceptors.request.use(
 api.instance.interceptors.response.use(
     (res) => {
       console.log(res.data);
-      if (res.data.data.userId != undefined) {
-        useTokenStore().setUserId(res.data.data.userId);
-        console.log("存储userId", res.data.data.userId);
+      if (res.data) {
+        const userId = res.data.userId ?? res.data.data?.userId;
+        if (userId != undefined) {
+          useTokenStore().setUserId(userId);
+          console.log("存储userId", userId);
+        }
       }
       // const code = res.data.state.code;
       // const msg = res.data.state.errMsg || '系统未知错误，请反馈给管理员';

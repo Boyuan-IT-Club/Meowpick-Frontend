@@ -16,38 +16,49 @@
         @click="jump2List(keyword, 'course')"
       />
     </view>
-    <scroll v-if="isVisible && searchText" class="search-list" @bottom="bottom">
-      <ul>
-        <li
+    <scroll-view
+      v-if="isVisible && searchText.trim()"
+      scroll-y
+      class="search-list"
+      :lower-threshold="80"
+      @scrolltolower="bottom"
+    >
+        <view
           v-for="item in suggestList"
-          :key="item.data?.id"
+          :key="item.id"
           class="search-item"
           @click="
             jump2List(
-              item.data?.name ? item.data?.name : item.data,
-              item['type']
+              item.data,
+              item.type
             )
           "
         >
           <view class="content">
-            <view :class="`type-${item['type']}`">{{
-              SearchTypeMap(item["type"])
+            <view :class="`type-${item.type}`">{{
+              SearchTypeMap(item.type)
             }}</view>
-            <view v-if="item.data?.name" class="name">{{
-              item.data?.name
-            }}</view>
-            <view v-else class="name">{{ item.data }}</view>
+            <view class="name">{{ item.data }}</view>
           </view>
           <view class="line" />
-        </li>
-      </ul>
-    </scroll>
+        </view>
+        <view v-if="suggestLoading" class="suggest-state">加载中...</view>
+        <view v-else-if="suggestNoMore && suggestList.length === 0" class="suggest-state">暂无匹配结果</view>
+        <view v-if="suggestNoMore && !suggestLoading" class="proposal-entry-row">
+          <ProposalSearchEntry />
+        </view>
+        <view class="suggest-bottom-spacer" />
+    </scroll-view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { useInput, useSuggest, SearchTypeMap } from "./index";
-import { useRoute } from "vue-router";
+import { ref, watch } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import PubSub from "@/config/utils/pubsub";
+import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
+import { navigateToPage, switchTabPage } from "@/utils/navigation";
 
 const props = defineProps<{
   keyword: string;
@@ -57,7 +68,13 @@ const emit = defineEmits<{
 }>();
 
 const { searchText, placeHolder, list, searchHistory, text } = useInput();
-const { keyword, type, rows, page, jump, suggestList } = useSuggest();
+const {
+  keyword,
+  suggestList,
+  suggestLoading,
+  suggestNoMore,
+  loadMoreSuggestions
+} = useSuggest();
 
 const isVisible = ref(false);
 function handleInput() {
@@ -65,10 +82,7 @@ function handleInput() {
     isVisible.value = true;
   }
 }
-const route = useRoute();
-watch(route, () => {
-  isVisible.value = false;
-});
+
 function notify() {
   emit("onKeydown", searchText.value);
 }
@@ -78,6 +92,11 @@ function suggest() {
 }
 watch([searchText], () => {
   keyword.value = searchText.value;
+  if (searchText.value.length > 0) {
+    isVisible.value = true;
+  } else {
+    isVisible.value = false;
+  }
 });
 
 PubSub.subscribe("commit_input", (value) => {
@@ -93,23 +112,22 @@ onLoad((options: any) => {
 });
 
 const GoBack = () => {
-  uni.navigateTo({
-    url: "/pages/home/home"
-  });
+  switchTabPage("/pages/home/home");
 };
 
 const bottom = () => {
-  page.value++;
+  loadMoreSuggestions();
 };
 
 const jump2List = (keyword: string, type: string) => {
+  const encodedKeyword = encodeURIComponent(keyword);
   if (type === "teacher") {
-    uni.navigateTo({
-      url: `/pages/find/choose/teacher?keyword=${keyword}`
+    navigateToPage({
+      url: `/pages/find/choose/teacher?keyword=${encodedKeyword}`
     });
   } else {
-    uni.navigateTo({
-      url: `/pages/find/choose/index?keyword=${keyword}&type=${type}`
+    navigateToPage({
+      url: `/pages/find/choose/index?keyword=${encodedKeyword}&type=${type}`
     });
   }
 };
@@ -125,7 +143,7 @@ const jump2List = (keyword: string, type: string) => {
   z-index: 100;
   //border-image-source: linear-gradient(95.1deg, #e61e1e -3.97%, #ee9563 86.14%);
   //border-image-slice: 1;
-  border-radius: 6vw;
+  border-radius: var(--app-component-radius, 5vw);
   padding: 4vw;
   .go-back {
     width: 2.6vw;
@@ -149,7 +167,7 @@ const jump2List = (keyword: string, type: string) => {
   position: absolute;
   background-color: #ffffff;
   width: 100vw;
-  height: 216vw;
+  height: calc(100vh - 58vw - env(safe-area-inset-bottom));
   z-index: 99;
   .search-item {
     display: flex;
@@ -161,7 +179,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-course {
         background-color: #ffe4d5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -170,7 +188,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-teacher {
         background-color: #fff6d5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -179,7 +197,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-department {
         background-color: #d5eeff;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -188,7 +206,7 @@ const jump2List = (keyword: string, type: string) => {
       .type-category {
         background-color: #e5ffd5;
         padding: 1vw 2vw 1vw 2vw;
-        border-radius: 4vw;
+        border-radius: var(--app-component-radius, 5vw);
         font-size: 3.3vw;
         .txt {
           font-size: 3.3vw;
@@ -206,6 +224,24 @@ const jump2List = (keyword: string, type: string) => {
       background-color: #ebebeb;
       margin-top: 3vw;
     }
+  }
+  .suggest-state {
+    box-sizing: border-box;
+    width: 90vw;
+    padding: 5vw 0;
+    color: #999999;
+    font-size: 3.2vw;
+    text-align: center;
+  }
+  .proposal-entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 90vw;
+  }
+  .suggest-bottom-spacer {
+    height: 22vw;
   }
 }
 </style>

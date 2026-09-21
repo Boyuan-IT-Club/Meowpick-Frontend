@@ -95,7 +95,7 @@ const setLaneInputEditable = (isTrue: boolean) => {
 <style lang="scss" scoped>
 .button {
   padding: 2vw 4vw;
-  border-radius: 2vw;
+  border-radius: var(--app-component-radius, 5vw);
   color: #000000;
   position: fixed;
   left: 5vw;
@@ -112,7 +112,7 @@ const setLaneInputEditable = (isTrue: boolean) => {
 
 .panel {
   padding: 4vw;
-  border-radius: 2vw;
+  border-radius: var(--app-component-radius, 5vw);
   position: fixed;
   left: 2vw;
   box-sizing: border-box;
@@ -123,7 +123,7 @@ const setLaneInputEditable = (isTrue: boolean) => {
 
   .clickable {
     background-color: #222222;
-    border-radius: 2vw;
+    border-radius: var(--app-component-radius, 5vw);
     padding: 1vw 2vw;
 
     &:active {
@@ -157,7 +157,7 @@ const setLaneInputEditable = (isTrue: boolean) => {
       width: fit-content;
       padding: 2vw;
       line-height: 4vw;
-      border-radius: 2vw;
+      border-radius: var(--app-component-radius, 5vw);
       margin-right: 2vw;
 
       &.current {
@@ -189,7 +189,7 @@ const setLaneInputEditable = (isTrue: boolean) => {
       flex: 1;
       margin-left: 4vw;
       padding: 1vw 3vw;
-      border-radius: 2vw;
+      border-radius: var(--app-component-radius, 5vw);
 
       &.editable {
         background-color: #333333;

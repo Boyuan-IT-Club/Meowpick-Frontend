@@ -22,10 +22,10 @@ $second: #818181;
 }
 
 .course_bottom {
+  border-radius: var(--app-component-radius, 5vw) var(--app-component-radius, 5vw) 0 0;
   @apply
   bg-white
   p-3
-  rounded-tl-xl rounded-tr-xl
 
   ;
 }
@@ -54,9 +54,9 @@ $second: #818181;
 
   .action_btn {
     color: $main;
+    border-radius: var(--app-component-radius, 5vw);
     @apply
     py-2.5 px-14
-    rounded-lg
     bg-white
     text-sm font-bold;
 
@@ -69,10 +69,11 @@ $second: #818181;
 }
 
 .action-show {
+  border-radius: var(--app-component-radius, 5vw);
   @apply
   ml-28
   flex justify-between items-center
-  my-4 py-1.5 px-1.5 rounded
+  my-4 py-1.5 px-1.5
   ;
 
   color: $card;
@@ -87,10 +88,11 @@ $second: #818181;
 }
 
 .score {
+  border-radius: var(--app-component-radius, 5vw);
   @apply
   relative
   my-2 p-2
-  rounded-lg;
+  ;
   backdrop-filter: blur(10px);
   background-color: rgba(0, 0, 0, 0.23);
 
@@ -147,9 +149,10 @@ $second: #818181;
 
 .short-comment {
   background-color: $card;
+  border-radius: var(--app-component-radius, 5vw);
   @apply
   py-3 px-2 my-3
-  rounded-lg;
+  ;
 
   .title {
     @apply font-bold;

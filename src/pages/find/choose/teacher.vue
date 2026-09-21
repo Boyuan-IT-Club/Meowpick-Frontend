@@ -1,51 +1,72 @@
 <template>
-  <scroll @bottom="handleScrollBottom">
-    <top-bar class="top-bar" :selected="0" />
-    <view v-for="item of rows" class="content">
-      <view v-for="course of item.courses" @click="jump(course.id)">
-        <div class="search-result-box">
-          <div class="search-result">
-            <view class="title">
-              <view class="name">
-                {{ course.name }}
+  <view class="page-container">
+    <scroll @bottom="handleScrollBottom" @scroll="handleScroll">
+      <top-bar class="top-bar" :selected="0" />
+      <view v-for="item of rows" class="content">
+        <view v-for="course of item.courses" :key="course.id" @click="jump(course.id)">
+          <div class="search-result-box">
+            <div class="search-result">
+              <view class="title">
+                <view class="name">
+                  {{ course.name }}
+                </view>
+                <view class="dept-name">{{ course.category }}</view>
               </view>
-              <view class="dept-name">{{ course.category }}</view>
-            </view>
-            <view class="information">
-              <view class="circle" />
-              <view class="department">{{ course.department }}</view>
-              <view class="circle" />
-              <view v-for="item of course.teacherList" class="instructor">{{
-                item.name
-              }}</view>
-            </view>
-            <view class="tip">
-              <view v-for="item of getTop3List(course.tagCount)" class="item">
-                <image class="emoji" :src="Emoji(item.tag)" />
-                <view class="text">{{ item.count }}</view>
+              <view class="information">
+                <view class="circle" />
+                <view class="department">{{ course.department }}</view>
+                <view class="circle" />
+                <view v-for="teacher of course.teacherList" :key="teacher.id || formatTeacherName(teacher)" class="instructor">{{
+                  formatTeacherName(teacher)
+                }}</view>
               </view>
-            </view>
+              <view class="tip">
+                <view v-for="tagItem of getTop3List(course.tagCount)" :key="tagItem.tag" class="item">
+                  <image class="emoji" :src="Emoji(tagItem.tag)" />
+                  <view class="text">{{ tagItem.count }}</view>
+                </view>
+              </view>
+            </div>
           </div>
-        </div>
+        </view>
       </view>
-    </view>
-  </scroll>
+      <view class="bottom">--- 到底了哟 ---</view>
+
+      <view class="scroll-bottom-spacer" />
+    </scroll>
+  </view>
 </template>
 <script setup lang="ts">
 import { useChoose } from "./teacher";
 import { Emoji, getTop3List } from "@/utils/tags";
+import { onLoad } from "@dcloudio/uni-app";
+import PubSub from "@/config/utils/pubsub";
+import { formatTeacherName } from "@/utils/teacher";
 
 const { keyword, rows, page, jump } = useChoose();
 onLoad((options: any) => {
-  keyword.value = options.keyword;
-  PubSub.publish("commit_input", options.keyword);
+  const decodedKeyword = decodeURIComponent(options.keyword || "");
+  keyword.value = decodedKeyword;
+  PubSub.publish("commit_input", decodedKeyword);
 });
 
 function handleScrollBottom() {
   page.value++;
 }
+
+function handleScroll(e: any) {
+  const scrollTop = e.detail?.scrollTop || 0;
+  uni.$emit('pageScroll', { scrollTop });
+}
+
 </script>
 <style scoped lang="scss">
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .box {
   margin-top: 35vw;
   margin-left: 5vw;
@@ -56,6 +77,9 @@ function handleScrollBottom() {
   font-size: 3.3vw;
   color: #777777;
 }
+.scroll-bottom-spacer {
+  height: 22vw;
+}
 .content {
   margin-top: 30vw;
   margin-left: 5vw;
@@ -64,13 +88,13 @@ function handleScrollBottom() {
     width: 89vw;
     height: auto;
     margin-top: 5vw;
-    border-radius: 3vw;
+    border-radius: var(--app-component-radius, 5vw);
     .search-result {
       background-color: #ffffff;
       width: 87vw;
       height: auto;
       margin-left: 1vw;
-      border-radius: 3vw;
+      border-radius: var(--app-component-radius, 5vw);
       box-shadow: 4px 4px 16px 0px #0000001f;
       padding: 1.5vw;
       .title {
@@ -120,7 +144,7 @@ function handleScrollBottom() {
           display: flex;
           flex-direction: row;
           padding: 1.5vw;
-          border-radius: 4vw;
+          border-radius: var(--app-component-radius, 5vw);
           margin-left: 2vw;
           margin-bottom: 2vw;
           .emoji {
