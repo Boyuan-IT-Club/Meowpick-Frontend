@@ -10,7 +10,7 @@
     "publish": false
   },
   "hooks": {
-    "after:bump": "echo 更新版本成功"
+    "after:bump": "node scripts/version.mjs --sync"
   },
   "plugins": {
     "@release-it/conventional-changelog": {

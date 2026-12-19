@@ -1,15 +1,7 @@
 import ci from "miniprogram-ci";
 import fs from "fs";
 
-const version = JSON.parse(
-  fs.readFileSync("./package.json", "utf8").toString()
-)["version"];
-let versionTag = "";
-if (!version) {
-  versionTag = "v1.0.0";
-} else {
-  versionTag = "v" + version;
-}
+import { versionTag } from "./version.mjs";
 
 fs.writeFileSync("upload.key", process.env.UPLOAD_KEY, "utf8");
 const project = new ci.Project({
