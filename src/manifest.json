@@ -2,8 +2,8 @@
   "name": "",
   "appid": "",
   "description": "",
-  "versionName": "5.0.2",
-  "versionCode": "50002",
+  "versionName": "3.1.7",
+  "versionCode": "30107",
   "transformPx": false,
   "app-plus": {
     "usingComponents": true,
