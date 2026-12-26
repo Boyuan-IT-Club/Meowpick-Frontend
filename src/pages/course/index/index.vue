@@ -66,10 +66,6 @@ function jump2comment() {
   });
 }
 
-function format(time: string) {
-  return useTime(parseInt(time));
-}
-
 const goBack = () => {
   navigateBackPage({
     delta: 1

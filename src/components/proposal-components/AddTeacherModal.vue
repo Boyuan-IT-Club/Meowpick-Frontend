@@ -118,7 +118,7 @@ export default defineComponent({
           field: 'teacherName', keyword, page: 1, pageSize: 50
         });
         if (res.data?.code === 0) {
-          const responseData: any = res.data.data || res.data;
+          const responseData = res.data.data;
           filteredTeacherNames.value = (responseData?.suggestions || [])
             .map((suggestion: any) => {
               const name = suggestion.value || suggestion.label || '';

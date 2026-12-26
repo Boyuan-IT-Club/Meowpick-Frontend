@@ -7,12 +7,6 @@ declare global {
     }
   }
 
-  type JsonRet<T> = {
-    msg: string;
-    code: number;
-    data: T;
-  };
-
   interface InitializeComponent {
     init: () => void;
   }

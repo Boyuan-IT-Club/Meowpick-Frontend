@@ -1,0 +1,35 @@
+name: Verify WeChat mini program
+description: Generate API types, build the application and verify the release inputs
+inputs:
+  api-base-url:
+    description: Backend base URL baked into the build and used to fetch openapi.json
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: '22'
+        cache: npm
+    - name: Check version and install dependencies
+      shell: bash
+      env:
+        HUSKY: '0'
+      run: |
+        node scripts/version.mjs
+        npm ci --legacy-peer-deps --no-audit --no-fund
+    - name: Generate API client and build mini program
+      shell: bash
+      env:
+        VITE_SERVER_HOST_PORT: ${{ inputs.api-base-url }}
+        VITE_TOKEN_NAME: Authorization
+      run: |
+        npm run api
+        npm run build:mp-weixin
+        test -s dist/build/mp-weixin/app.json
+    - name: Check application types and session recovery
+      shell: bash
+      run: |
+        npm run type-check:app
+        node --test scripts/session.test.mjs
+        node -e "require('node:assert/strict').equal(typeof require('miniprogram-ci').upload, 'function')"

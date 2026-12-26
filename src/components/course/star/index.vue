@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Score } from "@/api/data-contracts";
+type Score = { score: number; avg: number; percent: number[] };
 
 const props = defineProps<{
   score: Score;

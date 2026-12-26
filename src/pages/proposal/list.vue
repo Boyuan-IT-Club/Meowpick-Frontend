@@ -289,8 +289,8 @@ const checkAdmin = async () => {
   try {
     const res = await http.AuthController.authIsAdminList();
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
-      isAdmin.value = responseData?.isAdmin ?? res.data?.isAdmin ?? false;
+      const responseData = res.data.data;
+      isAdmin.value = responseData?.isAdmin ?? false;
     }
   } catch {
     isAdmin.value = false;
@@ -383,7 +383,7 @@ const fetchProposals = async (
     });
 
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
+      const responseData = res.data.data;
       const list = responseData?.proposals || [];
       const mapped = mapVisibleProposals(list);
       if (page === FIRST_PAGE) {
@@ -455,7 +455,7 @@ const fetchSuggestedProposals = async (
     const res = await http.ProposalController.proposalSuggestList(query);
 
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
+      const responseData = res.data.data;
       const list = responseData?.proposals || [];
       const mapped = mapVisibleProposals(list);
       if (page === FIRST_PAGE) {

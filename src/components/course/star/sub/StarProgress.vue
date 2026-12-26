@@ -4,7 +4,7 @@ const props = defineProps<{
 }>();
 const spanStyle = computed(() => ({
   width: `${(150 * props.percent) / 100}px`,
-  position: "absolute",
+  position: "absolute" as const,
   left: 0,
   top: "0px",
   height: "8px",

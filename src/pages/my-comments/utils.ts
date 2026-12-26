@@ -16,7 +16,7 @@ export function useCourseComment() {
     if (query) {
       http.CommentController.commentHistoryCreate({ page, pageSize: 5 }).then((res) => {
         if (res.data?.code === 0) {
-          const responseData = res.data.data || res.data;
+          const responseData = res.data.data;
           responseData?.comments?.forEach((comment) => {
             list.value.push(comment);
           });
@@ -31,12 +31,11 @@ export function useCourseComment() {
     if (!comment) return;
 
     http.LikeController.likeCreate(target, {
-      targetId: target,
       targetType: 'comment'
     }).then((res) => {
       if (res.data?.code === 0) {
-        const isLiked = res.data?.like ?? res.data?.data?.like ?? !comment.like;
-        const newCnt = res.data?.likeCnt ?? res.data?.data?.likeCnt ?? (isLiked ? comment.likeCnt! + 1 : comment.likeCnt! - 1);
+        const isLiked = res.data?.data?.like ?? !comment.like;
+        const newCnt = res.data?.data?.likeCnt ?? (isLiked ? comment.likeCnt! + 1 : comment.likeCnt! - 1);
         comment.like = isLiked;
         comment.likeCnt = newCnt;
       }

@@ -102,8 +102,7 @@ export function useSuggest() {
       if (version !== requestVersion || currentKeyword !== keyword.value.trim()) return;
 
       console.log('[DEBUG] searchSuggest response:', JSON.stringify(res.data));
-      const suggestions: DtoSearchSuggestionsVO[] = res.data?.suggestions ||
-        res.data.data?.suggestions || res.data.data?.data?.suggestions || [];
+      const suggestions: DtoSearchSuggestionsVO[] = res.data.data?.suggestions || [];
 
       // 后端已按匹配度统一排序，前端按分页顺序追加，不按建议类型重排。
       const mapped = suggestions

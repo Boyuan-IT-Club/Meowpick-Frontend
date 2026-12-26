@@ -1,4 +1,4 @@
-import type { CommentVO } from "@/api/data-contracts";
+import type { DtoCommentVO } from "@/api/data-contracts";
 
 type Props = {
   id: string;
@@ -7,7 +7,7 @@ type Props = {
 export function useCourseComment(p: Props) {
   const FIRST_PAGE = 1;
   const page = shallowRef(FIRST_PAGE);
-  const list = ref<{ [key: string]: CommentVO }>({});
+  const list = ref<{ [key: string]: DtoCommentVO }>({});
   const pageSize = 10;
   let query = true;
   let loading = false;
@@ -19,13 +19,14 @@ export function useCourseComment(p: Props) {
     if (query && !loading) {
       loading = true;
       http.CommentController.commentQueryList({ courseId: id, page, pageSize }).then((res) => {
-        const responseData = res.data.data || res.data;
+        const responseData = res.data.data;
         const comments = responseData?.comments || [];
-        const nextList: { [key: string]: CommentVO } = page === FIRST_PAGE
+        const nextList: { [key: string]: DtoCommentVO } = page === FIRST_PAGE
           ? {}
           : { ...list.value };
         comments.forEach((comment) => {
-          nextList[comment.id!] = {
+          if (!comment.id) return;
+          nextList[comment.id] = {
             ...comment,
             like: comment.like ?? false,
             likeCnt: comment.likeCnt ?? 0
@@ -56,7 +57,7 @@ export function useCourseComment(p: Props) {
       if (res.data?.code !== 0) {
         throw new Error(res.data?.msg || "点赞失败");
       }
-      const result = res.data.data || res.data;
+      const result = res.data.data;
       comment.like = result?.like ?? comment.like;
       comment.likeCnt = result?.likeCnt ?? comment.likeCnt;
     } catch (err) {

@@ -1,37 +1,37 @@
-name: build
-
+name: Upload WeChat mini program
 on:
-  push:
-    tags: [ 'v*.*.*' ]
-
-  # Allows you to run this workflow manually from the Actions tab
+  # Manual only until the WeChat administrator provides UPLOAD_KEY.
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow one concurrent deployment
 concurrency:
-  group: "pages"
+  group: wechat-upload
+  cancel-in-progress: false
 
 jobs:
-
-  build-mp:
-    env:
-      UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+  upload:
     runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Build Mini Program
-        run: yarn install && yarn api && yarn build:mp-weixin
-      - name: Upload artifact
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a release tag on main
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != tag || "$(git rev-parse HEAD)" != "$(git rev-parse refs/remotes/origin/main)" ]]; then
+            echo "::error::请选择指向 main 最新提交的版本标签，例如 v5.0.5"
+            exit 1
+          fi
+          node scripts/version.mjs
+      - uses: ./.github/actions/check-mini
+        with:
+          api-base-url: ${{ secrets.API_BASE_URL }}
+      - name: Upload development build to WeChat
+        env:
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
         run: node scripts/upload.mjs
-#      - name: Send Change Log
-#        uses: xh-polaris/send-changelog@v1
-#        with:
-#          webhook_url: ${{ secrets.WEBHOOK_URL }}
-#          title: MeowChat小程序更新日志

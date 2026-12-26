@@ -34,8 +34,8 @@ const showNewIcon = ref(true);
 
 onShow(() => {
   http.CommentController.searchTotalList().then((res) => {
-    const responseData = res.data.data || res.data;
-    totalComment.value = responseData?.count ?? res.data?.count ?? 0;
+    const responseData = res.data.data;
+    totalComment.value = responseData?.count ?? 0;
   });
   
   // 检查用户是否已经查看过信件

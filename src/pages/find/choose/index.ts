@@ -10,7 +10,8 @@ export function useChoose() {
   const rows = ref<DtoCourseVO[]>([]);
   const page = ref(FIRST_PAGE);
 
-  function jump(id: string) {
+  function jump(id?: string) {
+    if (!id) return;
     navigateToPage({
       url: `/pages/course/index/index?id=${id}`
     });
@@ -19,7 +20,7 @@ export function useChoose() {
   function search(p: number) {
     if (keyword.value.length > 0) {
       console.log('[useChoose] search called:', { keyword: keyword.value, type: type.value, page: p });
-      http.CoursesController.searchCreate({
+      http.CourseController.searchCreate({
         keyword: keyword.value,
         type: type.value,
         page: p,
@@ -27,13 +28,7 @@ export function useChoose() {
       }).then((res) => {
         console.log('[useChoose] response:', JSON.stringify(res.data).substring(0, 500));
 
-        const rawData = res.data?.data?.courses || res.data?.courses || res.data?.data?.data?.courses || [];
-        console.log('[useChoose] rawData:', rawData);
-        const courses = rawData.map((course: any) => ({
-          ...course,
-          teacherList: course.teachers || [],
-          tagCount: course.tagCount || {}
-        }));
+        const courses = res.data.data?.courses ?? [];
 
         if (p === FIRST_PAGE) {
           rows.value = courses;

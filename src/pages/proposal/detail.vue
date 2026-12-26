@@ -126,7 +126,7 @@ const fetchContributor = async (proposal: any) => {
   try {
     const res = await http.UserController.userUsernameDetail(String(proposal.userId));
     if (res.data?.code === 0) {
-      const responseData: any = res.data.data || res.data;
+      const responseData: any = res.data.data;
       contributor.value = String(responseData?.username || '').trim() || '默认用户';
     }
   } catch (err) {
@@ -177,7 +177,7 @@ onLoad((options: any) => {
   }
   http.AuthController.authIsAdminList().then((res) => {
     if (res.data?.code === 0) {
-      const result = res.data.data || res.data;
+      const result = res.data.data;
       isAdmin.value = result?.isAdmin ?? false;
     }
   }).catch(() => {

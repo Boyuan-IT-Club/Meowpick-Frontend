@@ -23,7 +23,7 @@
           <text class="tag-txt">{{ item }}</text>
         </view>
       </view>
-      <view class="time">{{ format(props.data.createdAt) }}</view>
+      <view class="time">{{ props.data.createdAt ? format(props.data.createdAt) : '' }}</view>
       <view class="content">{{ props.data.content }}</view>
       <view class="comment-actions">
         <view class="delete-action" @tap.stop="remove">
@@ -55,16 +55,16 @@ type Props = {
 const props = defineProps<Props>();
 
 const emit = defineEmits<{
-  like: (id: string) => void;
-  delete: (id: string) => void;
+  (event: "like", id: string): void;
+  (event: "delete", id: string): void;
 }>();
 
 function like() {
-  emit("like", props.data.id);
+  if (props.data.id) emit("like", props.data.id);
 }
 
 function remove() {
-  emit("delete", props.data.id);
+  if (props.data.id) emit("delete", props.data.id);
 }
 
 function format(timeStamp: string): string {
