@@ -8,6 +8,7 @@ fail() { echo "$*" >&2; exit 1; }
 [[ "$branch" =~ ^release/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]] || fail "发布分支须为 release/vX.Y.Z"
 [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]] || fail "需要完整提交 SHA"
 git rev-list --first-parent refs/remotes/origin/dev | grep -Fx "$source_sha" >/dev/null || fail "该提交不在 dev 主线上"
+git merge-base --is-ancestor "$base" "$source_sha" || fail "请先将 main 合回 dev，在新提交上重新验收"
 version=$(git show "$source_sha:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
 [[ "$branch" == "release/v$version" ]] || fail "分支版本与 package.json 不一致"
 previous=$(git show "$base:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
