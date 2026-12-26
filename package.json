@@ -44,7 +44,7 @@
     "prepare": "husky install",
     "type-check": "vue-tsc --noEmit",
     "type-check:app": "vue-tsc --noEmit --skipLibCheck",
-    "api": "npx swagger-typescript-api -p https://api.meowpick.eagle233.top/openapi.json -o ./src/api --modular --templates ./templates/modular --axios --enum-names-as-values --module-name-first-tag --single-http-client",
+    "api": "node scripts/generate-api.mjs",
     "postapi": "node scripts/clean-legacy-api.mjs",
     "release": "release-it"
   },
