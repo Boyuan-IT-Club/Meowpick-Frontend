@@ -1,7 +1,6 @@
 name: Upload WeChat mini program
 on:
-  push:
-    tags: ['v*.*.*']
+  # Manual only until the WeChat administrator provides UPLOAD_KEY.
   workflow_dispatch:
 
 permissions:
