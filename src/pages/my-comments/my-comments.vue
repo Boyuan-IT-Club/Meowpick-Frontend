@@ -232,14 +232,14 @@ async function fetchUserProfile() {
       return;
     }
 
-    const profile = res.data.data || res.data;
+    const profile = res.data.data;
     userInfo.value = {
       username: String(profile?.username || '').trim() || '默认用户',
       contribution: profile?.contribution ?? 0,
       avatar: profile?.avatar || '',
-      dailyQuota: profile?.dailyQuota ?? profile?.daily_quota ?? 0,
-      dailyQuotaLimit: profile?.dailyQuotaLimit ?? profile?.daily_quota_limit ?? 0,
-      canEditUsername: profile?.canEditUsername ?? profile?.can_edit_username ?? true
+      dailyQuota: profile?.dailyQuota ?? 0,
+      dailyQuotaLimit: profile?.dailyQuotaLimit ?? 0,
+      canEditUsername: profile?.canEditUsername ?? true
     };
   } catch (err) {
     console.error('[API] 获取用户资料失败:', err);
@@ -279,7 +279,7 @@ async function saveNickname(value: string) {
     const res = await http.UserController.userProfileUpdateCreate({ username });
     const errorMessage = getContentReviewError(res.data, 'username', '昵称更新失败，请稍后重试');
     if (!errorMessage) {
-      const profile = res.data.data || res.data;
+      const profile = res.data.data;
       userInfo.value.username = profile?.username || username;
       userInfo.value.canEditUsername = false;
       nicknameDialogVisible.value = false;
@@ -409,7 +409,7 @@ function fetchComments(page: number, forceRefresh = false, requestPageSize = com
 
   http.CommentController.commentHistoryCreate({ page, pageSize: requestPageSize }).then((res) => {
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
+      const responseData = res.data.data;
       const comments = responseData?.comments || [];
       commentList.value = page === COMMENT_FIRST_PAGE
         ? comments
@@ -438,7 +438,7 @@ function fetchProposals(page: number, forceRefresh = false, requestPageSize = pr
 
   http.ProposalController.proposalHistoryList({ page, pageSize: requestPageSize }).then((res) => {
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
+      const responseData = res.data.data;
       const proposals = responseData?.proposals || [];
       const mappedProposals = proposals.map((proposal) => ({
           ...proposal,
@@ -468,12 +468,11 @@ function likeComment(target: string) {
   if (!comment) return;
 
   http.LikeController.likeCreate(target, {
-    targetId: target,
     targetType: 'comment'
   }).then((res) => {
     if (res.data?.code === 0) {
-      const isLiked = res.data?.like ?? res.data?.data?.like ?? !comment.like;
-      const newCnt = res.data?.likeCnt ?? res.data?.data?.likeCnt ?? (isLiked ? comment.likeCnt! + 1 : comment.likeCnt! - 1);
+      const isLiked = res.data?.data?.like ?? !comment.like;
+      const newCnt = res.data?.data?.likeCnt ?? (isLiked ? comment.likeCnt! + 1 : comment.likeCnt! - 1);
       comment.like = isLiked;
       comment.likeCnt = newCnt;
     }
@@ -540,7 +539,7 @@ async function confirmDeleteProposal() {
       proposalId: proposal.id
     });
     if (res.data?.code === 0) {
-      const deleteResult = res.data.data || res.data;
+      const deleteResult = res.data.data;
       proposalList.value[index] = {
         ...proposal,
         deleted: deleteResult?.deleted ?? true,

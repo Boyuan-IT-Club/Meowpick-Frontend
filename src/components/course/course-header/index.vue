@@ -64,7 +64,7 @@
         <text class="contributor">贡献者：{{ contributor || '/' }}</text>
       </view>
       <view
-        v-for="(item, index) of limitedList(data.link)"
+        v-for="(item, index) of limitedList(data.link ?? null)"
         :key="index"
         class="class-link"
         @click="jump(item[0])"
@@ -80,7 +80,7 @@ import { formatTeacherName, formatTeacherNames } from "@/utils/teacher";
 import { navigateToPage } from "@/utils/navigation";
 
 type Props = {
-  data: DtoCourseVO;
+  data: DtoCourseVO & { link?: string[][] | null };
   contributor?: string;
   linkTitle?: string;
   statusType?: 'pending' | 'approved' | 'rejected';

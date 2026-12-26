@@ -217,7 +217,7 @@ const navBarStyle = computed(() => {
         paddingTop: menuButtonInfo.top + 'px',
         paddingLeft: '32rpx',
         paddingRight: '32rpx',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box' as const
     };
 });
 
@@ -437,7 +437,7 @@ const hydrateExistingTeacherIdsForApproval = async () => {
                 pageSize: 50
             });
             if (res.data?.code !== 0) return;
-            const responseData: any = res.data.data || res.data;
+            const responseData = res.data.data;
             const exactMatches = (responseData?.suggestions || []).filter((suggestion: any) => {
                 const suggestionName = String(suggestion.value || suggestion.label || '').trim();
                 return suggestion.id && suggestionName === teacher.name.trim();
@@ -463,12 +463,9 @@ const fetchProposalForForm = async (id: string) => {
     try {
         const res = await http.ProposalController.proposalDetail(id);
         if (res.data?.code === 0) {
-            const proposal = res.data.proposal || res.data.data?.proposal;
+            const proposal = res.data.data?.proposal;
             if (proposal) {
-                fillFormFromProposal({
-                    ...proposal,
-                    finalCourse: proposal.finalCourse || proposal.final_course
-                });
+                fillFormFromProposal(proposal);
                 if (isApproveMode.value) {
                     await hydrateExistingTeacherIdsForApproval();
                 }
@@ -645,7 +642,7 @@ const submit = async () => {
                     })),
                     campuses: formData.campuses
                 },
-                showUsername: formData.showUsername
+                showUsername: formData.showUsername ?? undefined
             };
 
             const isResubmitting = Boolean(editProposalId.value);

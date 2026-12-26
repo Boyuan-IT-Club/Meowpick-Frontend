@@ -60,8 +60,8 @@ onShow(() => {
   const requestVersion = ++recentRequestVersion;
   http.SearchController.searchRecentList().then((res) => {
     if (requestVersion !== recentRequestVersion) return;
-    const responseData = res.data.data || res.data;
-    recent.value = responseData?.histories || res.data?.histories || [];
+    const responseData = res.data.data;
+    recent.value = responseData?.histories || [];
   });
 });
 

@@ -102,27 +102,13 @@ import { http } from '@/config';
 import { formatTeacherNames } from '@/utils/teacher';
 import { navigateBackPage, switchTabPage } from '@/utils/navigation';
 
-interface TimelineLog {
-  logId: string;
-  proposalId: string;
-  actionType: string;
-  actionTime: string;
-  operatorId: string;
-  operatorName: string;
-  proposalSnapshot?: {
-    courseName?: string;
-    title?: string;
-    department?: string;
-    category?: string;
-  };
-  details?: Record<string, any>;
-}
+import type { DtoProposalTimelineLogVO } from '@/api/data-contracts';
 
 const sysInfo = uni.getSystemInfoSync();
 const statusBarHeight = sysInfo.statusBarHeight || 44;
 const navBarHeight = 44;
 
-const logs = ref<TimelineLog[]>([]);
+const logs = ref<DtoProposalTimelineLogVO[]>([]);
 const expandedId = ref<string | null>(null);
 const loading = ref(false);
 const FIRST_PAGE = 1;
@@ -130,7 +116,8 @@ const page = ref(FIRST_PAGE);
 const pageSize = 20;
 const noMore = ref(false);
 
-const toggleCard = (id: string) => {
+const toggleCard = (id?: string) => {
+  if (!id) return;
   if (expandedId.value === id) {
     expandedId.value = null;
   } else {
@@ -160,7 +147,7 @@ const formatTime = (timeStr: string | undefined): string => {
   }
 };
 
-const getActionClass = (actionType: string): string => {
+const getActionClass = (actionType = ""): string => {
   const map: Record<string, string> = {
     'CREATE': 'new',
     'APPROVE': 'approve',
@@ -177,7 +164,7 @@ const getActionClass = (actionType: string): string => {
   return map[actionType] || 'new';
 };
 
-const getActionText = (actionType: string): string => {
+const getActionText = (actionType = ""): string => {
   const map: Record<string, string> = {
     'CREATE': '新增提案',
     'APPROVE': '已通过',
@@ -205,7 +192,7 @@ const fetchLogs = async (pageNum: number) => {
     });
 
     if (res.data?.code === 0) {
-      const responseData = res.data.data || res.data;
+      const responseData = res.data.data;
       const newLogs = responseData?.logs || [];
       if (pageNum === FIRST_PAGE) {
         logs.value = newLogs;

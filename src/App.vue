@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Init } from "@/utils/init";
+import { Init, resumeSession } from "@/utils/init";
 
 onLaunch(() => {
   Init()
 });
-onShow(() => {});
+onShow(resumeSession);
 onHide(() => {});
 </script>
 <style lang="scss">

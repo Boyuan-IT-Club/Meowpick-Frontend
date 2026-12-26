@@ -1,7 +1,7 @@
 import ci from "miniprogram-ci";
 import fs from "fs";
 
-import { versionTag } from "./version.mjs";
+import { version } from "./version.mjs";
 
 fs.writeFileSync("upload.key", process.env.UPLOAD_KEY, "utf8");
 const project = new ci.Project({
@@ -17,7 +17,7 @@ async function upload() {
   try {
     const result = await ci.upload({
       project,
-      version: versionTag,
+      version,
       setting: {
         es7: true
       }

@@ -60,11 +60,8 @@ import PubSub from "@/config/utils/pubsub";
 import ProposalSearchEntry from "@/components/proposal-components/ProposalSearchEntry.vue";
 import { navigateToPage, switchTabPage } from "@/utils/navigation";
 
-const props = defineProps<{
-  keyword: string;
-}>();
 const emit = defineEmits<{
-  onKeydown: string;
+  (event: "keydown", text: string): void;
 }>();
 
 const { searchText, placeHolder, list, searchHistory, text } = useInput();
@@ -84,7 +81,7 @@ function handleInput() {
 }
 
 function notify() {
-  emit("onKeydown", searchText.value);
+  emit("keydown", searchText.value);
 }
 
 function suggest() {

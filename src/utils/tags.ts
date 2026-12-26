@@ -1,3 +1,4 @@
+import type { DtoCreateCommentReq } from "@/api/data-contracts";
 import { ref } from "vue";
 import EasyCat from "@/images/cat-emoji/cat_face.png";
 import HardcoreCat from "@/images/cat-emoji/hardcore-cat.png";
@@ -8,7 +9,7 @@ import HumorCat from "@/images/cat-emoji/cat_with_tears_of_joy.png";
 import BoringCat from "@/images/cat-emoji/crying_cat.png";
 
 export type Tags = {
-  text: string;
+  text: NonNullable<DtoCreateCommentReq["tags"]>[number];
   icon: string;
   isSelected: boolean;
 };
@@ -39,7 +40,7 @@ export function Emoji(text: string) {
   return emojiUrl.value;
 }
 
-const allowedTags = TotalTags.value.map((tag) => tag.text);
+const allowedTags: string[] = TotalTags.value.map((tag) => tag.text);
 export const limitedTags = (tags: string[]) => {
   return tags.filter((item) => allowedTags.includes(item)).slice(0, 4);
 };

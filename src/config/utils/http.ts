@@ -1,24 +1,22 @@
 import { ContentType, HttpClient } from "@/api/http-client";
 import { Course } from "@/api/Course";
-import { Courses } from "@/api/Courses";
 import { Comment } from "@/api/Comment";
 import { Teacher } from "@/api/Teacher";
 import { Search } from "@/api/Search";
 import { Like } from "@/api/Like";
 import { Proposal } from "@/api/Proposal";
 import { Auth } from "@/api/Auth";
-import { ChangeLog } from "@/api/Changelog";
+import { ChangeLog } from "@/api/ChangeLog";
 import { User } from "@/api/User";
 import { StorageKeys } from "@/utils/const";
 import { UniAdapter } from "uniapp-axios-adapter";
-import { useTokenStore } from "@/config";
-import { ref } from "vue";
+import useTokenStore from "../store/Token";
+import type { AxiosRequestConfig, AxiosResponse } from "axios";
 
 class HttpRequest<
     SecurityDataType = unknown
 > extends HttpClient<SecurityDataType> {
   public CourseController = new Course(this);
-  public CoursesController = new Courses(this);
   public SearchController = new Search(this);
   public CommentController = new Comment(this);
   public TeacherController = new Teacher(this);
@@ -27,18 +25,6 @@ class HttpRequest<
   public AuthController = new Auth(this);
   public ChangeLogController = new ChangeLog(this);
   public UserController = new User(this);
-
-  async sign_in(data: any) {
-    const resp = await this.request({
-      path: `/api/auth/sign_in`,
-      method: "POST",
-      body: data,
-      type: ContentType.Json,
-      baseURL: import.meta.env.VITE_SERVER_HOST_PORT
-    });
-    useTokenStore().store(resp.data.data.accessToken);
-    console.log(resp.data.data.accessToken);
-  }
 }
 
 const api = new HttpRequest({
@@ -48,7 +34,7 @@ const api = new HttpRequest({
       if (Array.isArray(value)) {
         value.forEach(v => parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(v)}`));
       } else if (value !== undefined && value !== null && value !== '') {
-        parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+        parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
       }
     });
     return parts.join('&');
@@ -58,72 +44,84 @@ const api = new HttpRequest({
   timeout: 3000
 });
 
-api.instance.interceptors.request.use(
-    (config) => {
-      const backendEnv = ref(uni.getStorageSync(StorageKeys.BackendEnv));
-      const token = useTokenStore().token;
-      config.headers![process.env.VITE_TOKEN_NAME] = `Bearer ${token}`;
-      config.headers!["X-Xh-Env"] = backendEnv.value;
-      console.log('[DEBUG] request config:', {
-        url: config.url,
-        method: config.method,
-        headers: config.headers,
-        token: token ? 'exists' : 'empty'
-      });
-      return config;
-    },
-    (error) => {
-      console.log(error);
-      Promise.reject(error);
-    }
-);
+const loginPath = "/api/auth/sign_in";
+const tokenHeader = import.meta.env.VITE_TOKEN_NAME || "Authorization";
+const renewBeforeMs = 60_000;
+let pendingLogin: Promise<void> | undefined;
+
+async function login() {
+  const verifyCode = await new Promise<string>((resolve, reject) => {
+    uni.login({
+      success: ({ code }) => code ? resolve(code) : reject(new Error("微信登录未返回凭证")),
+      fail: reject
+    });
+  });
+  const { data, status } = await api.request({
+    path: loginPath,
+    method: "POST",
+    type: ContentType.Json,
+    body: { authId: "wxdffc445bde3313aa", authType: "wechat", verifyCode, appId: 100 }
+  });
+  const session = data?.data;
+  if (status !== 200 || !session?.accessToken || !(session.expiresIn > 0)) {
+    throw new Error("微信登录失败，请稍后重试");
+  }
+  const store = useTokenStore();
+  store.store(session.accessToken, session.expiresIn);
+  if (session.userId) store.setUserId(session.userId);
+}
+
+export function ensureSession(force = false): Promise<void> {
+  if (pendingLogin) return pendingLogin;
+  const store = useTokenStore();
+  if (!force && store.token && store.expiresAt > Date.now() + renewBeforeMs) {
+    return Promise.resolve();
+  }
+  pendingLogin = login().finally(() => {
+    pendingLogin = undefined;
+  });
+  return pendingLogin;
+}
+
+type SessionConfig = AxiosRequestConfig & { sessionRetried?: boolean };
+
+api.instance.interceptors.request.use(async (config: SessionConfig) => {
+  const headers = config.headers ||= {};
+  headers["X-Xh-Env"] = uni.getStorageSync(StorageKeys.BackendEnv);
+  // 登录请求不能等待自己，也不携带已被拒绝的旧凭证。
+  if (config.url !== loginPath) {
+    if (!config.sessionRetried) await ensureSession();
+    headers[tokenHeader] = `Bearer ${useTokenStore().token}`;
+  }
+  return config;
+});
+
+async function retrySession(response: AxiosResponse) {
+  const config: SessionConfig = response.config;
+  if (config.url === loginPath || config.sessionRetried) {
+    throw new Error("登录已失效，请稍后重试");
+  }
+  // 旧请求的响应可能在另一请求完成续期后才到达。
+  if (config.headers?.[tokenHeader] === `Bearer ${useTokenStore().token}`) {
+    await ensureSession(true);
+  }
+  config.sessionRetried = true;
+  return api.instance.request(config);
+}
 
 api.instance.interceptors.response.use(
-    (res) => {
-      console.log(res.data);
-      if (res.data) {
-        const userId = res.data.userId ?? res.data.data?.userId;
-        if (userId != undefined) {
-          useTokenStore().setUserId(userId);
-          console.log("存储userId", userId);
-        }
-      }
-      // const code = res.data.state.code;
-      // const msg = res.data.state.errMsg || '系统未知错误，请反馈给管理员';
-      // if (code === 1403) {
-      //     PubSub.publish('un_login');
-      //     return Promise.reject(new Error(msg));
-      // }
-      //
-      // if (code !== 0) {
-      //     console.error(msg);
-      //     return Promise.reject(new Error(msg));
-      // }
-      // if (code === undefined) {
-      //     console.error(msg);
-      //     return Promise.reject(new Error(msg));
-      // }
-
-      return res;
-    },
-    (error) => {
-      let { errMsg: msg } = error;
-      if (msg === "Network Error") {
-        msg = "后端接口连接异常";
-      } else if (msg.includes("timeout")) {
-        msg = "系统接口请求超时";
-      } else if (msg.includes("Request failed with status code")) {
-        // 获得异常http状态码
-        const statusCode = +msg.substr(msg.length - 3);
-        if (statusCode === 401) {
-          return Promise.reject(
-              new Error("无效的会话，或者会话已过期，请重新登录。")
-          );
-        }
-        msg = "系统接口" + statusCode + "异常";
-      }
-      console.error(msg);
-      return Promise.reject(error);
+  (response) => {
+    // UniAdapter 对 HTTP 401 也会 resolve，业务未登录则使用 HTTP 200。
+    if (response.status === 401 || (response.status === 200 &&
+        [100000001, 106000001, 106000002, 106000003].includes(Number(response.data?.code)))) {
+      return retrySession(response);
     }
+    return response;
+  },
+  (error) => {
+    const response = error?.response ?? error;
+    if (response?.status === 401 && response.config) return retrySession(response);
+    return Promise.reject(error);
+  }
 );
 export default api;

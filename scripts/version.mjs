@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const read = path => JSON.parse(fs.readFileSync(path, "utf8"));
-const { version } = read("package.json");
+export const { version } = read("package.json");
 if (!/^\d+\.\d{1,2}\.\d{1,2}$/.test(version)) {
   throw new Error("Expected major.minor.patch with minor and patch below 100");
 }

@@ -4,7 +4,7 @@
     <view class="box">
       <view class="comment-header">
         <view class="tag">
-          <template v-for="item of limitedTags(data.tags!)">
+          <template v-for="item of limitedTags(data.tags || [])">
             <view v-if="Emoji(item)" class="item">
               <image :src="Emoji(item)" class="emoji" />
               <text class="tag-txt">{{ item }}</text>
@@ -12,7 +12,7 @@
           </template>
         </view>
       </view>
-      <view class="time">{{ format(data.createdAt) }}</view>
+      <view class="time">{{ data.createdAt ? format(data.createdAt) : '' }}</view>
       <view class="content">{{ data.content }}</view>
       <view class="like">
         <image
@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CommentVO } from "@/api/data-contracts";
+import type { DtoCommentVO } from "@/api/data-contracts";
 import { useTokenStore } from "@/config";
 import Like from "@/images/like-icon.png";
 import Liked from "@/images/like_active.png";
@@ -35,17 +35,17 @@ import { format } from "@/pages/course/index/utils";
 import { Emoji, limitedTags } from "@/utils/tags";
 
 type Props = {
-  data: CommentVO;
+  data: DtoCommentVO;
 };
 const props = defineProps<Props>();
 
 const tokenStore = useTokenStore();
 const emit = defineEmits<{
-  like: (id: string) => void;
+  (event: "like", id: string): void;
 }>();
 
 function like() {
-  emit("like", props.data.id);
+  if (props.data.id) emit("like", props.data.id);
 }
 </script>
 

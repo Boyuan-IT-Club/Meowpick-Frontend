@@ -6,7 +6,7 @@ type Props = {
 };
 const props = defineProps<Props>();
 const emit = defineEmits<{
-  commit;
+  (event: "commit"): void;
 }>();
 
 const text = ref("");

@@ -127,7 +127,7 @@ export default defineComponent({
         });
 
         if (res.data?.code === 0) {
-          const responseData = res.data.data || res.data;
+          const responseData = res.data.data;
           const suggestions = responseData?.suggestions || [];
           searchResults.value = suggestions
             .map((s: any) => ({
