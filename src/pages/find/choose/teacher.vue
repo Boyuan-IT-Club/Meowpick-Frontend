@@ -1,6 +1,6 @@
 <template>
   <view class="page-container">
-    <scroll @bottom="handleScrollBottom" @scroll="handleScroll">
+    <scroll class="results" @bottom="handleScrollBottom" @scroll="handleScroll">
       <top-bar class="top-bar" :selected="0" />
       <view v-for="item of rows" class="content">
         <view v-for="course of item.courses" :key="course.id" @click="jump(course.id)">
@@ -37,6 +37,7 @@
   </view>
 </template>
 <script setup lang="ts">
+import Scroll from "@/components/scroll/index.vue";
 import { useChoose } from "./teacher";
 import { Emoji, getTop3List } from "@/utils/tags";
 import { onLoad } from "@dcloudio/uni-app";
@@ -61,6 +62,12 @@ function handleScroll(e: any) {
 
 </script>
 <style scoped lang="scss">
+// 滚动区域需要固定高度，否则滚动的是整个页面，触底加载不会触发。
+.results {
+  display: block;
+  height: 100vh;
+}
+
 .page-container {
   height: 100vh;
   display: flex;
@@ -79,6 +86,10 @@ function handleScroll(e: any) {
 }
 .scroll-bottom-spacer {
   height: 22vw;
+}
+// 只有第一页需要避开顶栏。
+.content + .content {
+  margin-top: 0;
 }
 .content {
   margin-top: 30vw;

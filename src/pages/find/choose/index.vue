@@ -1,6 +1,6 @@
 <template>
   <view class="page-container">
-    <scroll @bottom="handleScrollBottom" @scroll="handleScroll">
+    <scroll class="results" @bottom="handleScrollBottom" @scroll="handleScroll">
       <view class="box">
         <view v-if="rows.length > 0">
           <view
@@ -24,6 +24,7 @@
   </view>
 </template>
 <script setup lang="ts">
+import Scroll from "@/components/scroll/index.vue";
 import { useChoose } from "./index";
 import { onLoad } from "@dcloudio/uni-app";
 import PubSub from "@/config/utils/pubsub";
@@ -48,6 +49,12 @@ function handleScroll(e: any) {
 
 </script>
 <style scoped lang="scss">
+// 滚动区域需要固定高度，否则滚动的是整个页面，触底加载不会触发。
+.results {
+  display: block;
+  height: 100vh;
+}
+
 .page-container {
   height: 100vh;
   display: flex;
