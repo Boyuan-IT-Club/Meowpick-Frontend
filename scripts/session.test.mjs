@@ -101,3 +101,14 @@ test("登录接口失败不会递归，下次请求可重新登录", async () =>
   await profile();
   assert.deepEqual(calls, ["login", "Bearer new"]);
 });
+
+test("微信只收到支持的 responseType", async () => {
+  const { profile, uni } = await setup();
+  let sent;
+  uni.reply = req => {
+    sent = req.responseType;
+    req.success({ statusCode: 200, data: { code: 0 } });
+  };
+  await profile();
+  assert.equal(sent, "text");
+});

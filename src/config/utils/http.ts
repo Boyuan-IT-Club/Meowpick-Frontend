@@ -40,7 +40,11 @@ const api = new HttpRequest({
     return parts.join('&');
   },
   baseURL: import.meta.env.VITE_SERVER_HOST_PORT,
-  adapter: UniAdapter, // 指定适配器
+  // wx.request 只支持 text 和 arraybuffer；传 json 时开发者工具收到响应也不会回调。
+  adapter: (config) => UniAdapter({
+    ...config,
+    responseType: config.responseType === "arraybuffer" ? "arraybuffer" : "text"
+  }),
   timeout: 3000
 });
 
