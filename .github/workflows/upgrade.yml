@@ -28,6 +28,8 @@ jobs:
           fi
           node scripts/version.mjs
       - uses: ./.github/actions/check-mini
+        with:
+          api-base-url: ${{ secrets.API_BASE_URL }}
       - name: Upload development build to WeChat
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
